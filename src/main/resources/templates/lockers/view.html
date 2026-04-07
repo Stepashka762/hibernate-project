@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Шкафчик - [[${locker.lockerNumber}]]</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    .rental-ending {
+      background-color: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 15px;
+    }
+    .rental-overdue {
+      background-color: #f8d7da;
+      border-left: 4px solid #dc3545;
+      padding: 15px;
+    }
+    .rental-active {
+      background-color: #d1ecf1;
+      border-left: 4px solid #17a2b8;
+      padding: 15px;
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <i class="bi bi-house"></i> SkillFitBox
+    </a>
+    <div class="navbar-nav">
+      <a class="nav-link" th:href="@{/ui/clients}"><i class="bi bi-people"></i> Клиенты</a>
+      <a class="nav-link" th:href="@{/ui/trainers}"><i class="bi bi-person-badge"></i> Тренеры</a>
+      <a class="nav-link active" th:href="@{/ui/lockers}"><i class="bi bi-box-seam"></i> Шкафчики</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle me-2"></i>
+    <span th:text="${successMessage}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <span th:text="${errorMessage}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+      <li class="breadcrumb-item"><a th:href="@{/ui/lockers}">Шкафчики</a></li>
+      <li class="breadcrumb-item active">Шкафчик #[[${locker.lockerNumber}]]</li>
+    </ol>
+  </nav>
+
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1>
+        <i class="bi bi-box-seam"></i> Шкафчик #[[${locker.lockerNumber}]]
+        <span th:class="${locker.statusClass} + ' badge fs-6 ms-2'">
+          [[${locker.statusDisplay}]]
+        </span>
+      </h1>
+      <p class="text-muted mb-0">
+        <i class="bi bi-geo-alt"></i> [[${locker.location}]]
+        <span th:if="${locker.size != null}" class="ms-3">
+          <i class="bi bi-rulers"></i> Размер: [[${locker.size}]]
+        </span>
+      </p>
+    </div>
+    <div>
+      <a th:href="@{/ui/lockers}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Назад к списку
+      </a>
+    </div>
+  </div>
+
+
+  <div class="row">
+
+    <div class="col-md-8">
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-info-circle"></i> Основная информация</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <table class="table table-borderless">
+                <tr>
+                  <th width="40%"><i class="bi bi-hash"></i> Номер:</th>
+                  <td><strong>[[${locker.lockerNumber}]]</strong></td>
+                </tr>
+                <tr>
+                  <th><i class="bi bi-geo-alt"></i> Расположение:</th>
+                  <td>[[${locker.location}]]</td>
+                </tr>
+                <tr th:if="${locker.size != null}">
+                  <th><i class="bi bi-rulers"></i> Размер:</th>
+                  <td>[[${locker.size}]]</td>
+                </tr>
+                <tr>
+                  <th><i class="bi bi-key"></i> Ключ:</th>
+                  <td th:class="${locker.keyClass}">
+                    [[${locker.keyDisplay}]]
+                  </td>
+                </tr>
+              </table>
+            </div>
+            <div class="col-md-6">
+              <table class="table table-borderless">
+                <tr>
+                  <th width="40%"><i class="bi bi-calendar-plus"></i> Дата создания:</th>
+                  <td th:text="${locker.createdAtDisplay}"></td>
+                </tr>
+                <tr>
+                  <th><i class="bi bi-calendar-check"></i> Дата обновления:</th>
+                  <td th:text="${locker.updatedAtDisplay}"></td>
+                </tr>
+                <tr th:if="${locker.description != null and !locker.description.isEmpty()}">
+                  <th><i class="bi bi-card-text"></i> Описание:</th>
+                  <td>[[${locker.description}]]</td>
+                </tr>
+                <tr th:if="${locker.dailyRate != null}">
+                  <th><i class="bi bi-currency-dollar"></i> Дневной тариф:</th>
+                  <td>[[${locker.dailyRateDisplay}]]</td>
+                </tr>
+                <tr th:if="${locker.monthlyRate != null}">
+                  <th><i class="bi bi-currency-dollar"></i> Месячный тариф:</th>
+                  <td>[[${locker.monthlyRateDisplay}]]</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div th:if="${locker.isOccupied()}" class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-calendar-event"></i> Информация об аренде</h5>
+        </div>
+        <div class="card-body">
+          <div th:class="${locker.rentalStatusClass.replace('text-', '')}">
+            <div class="row">
+              <div class="col-md-6">
+                <p><strong><i class="bi bi-calendar-plus"></i> Дата начала:</strong> [[${locker.rentStartDateDisplay}]]</p>
+                <p th:if="${locker.rentEndDate != null}">
+                  <strong><i class="bi bi-calendar-x"></i> Дата окончания:</strong> [[${locker.rentEndDateDisplay}]]</p>
+              </div>
+              <div class="col-md-6">
+                <p th:if="${locker.getRentalDurationDays() != null}">
+                  <strong><i class="bi bi-clock-history"></i> Длительность:</strong> [[${locker.getRentalDurationDays()}]] дней
+                </p>
+                <p th:if="${locker.getRemainingRentalDays() != null}">
+                  <strong><i class="bi bi-clock"></i> Осталось дней:</strong>
+                  <span class="badge" th:class="${locker.rentalStatusClass}">
+                    [[${locker.getRemainingRentalDays()}]]
+                  </span>
+                </p>
+                <p><strong><i class="bi bi-info-circle"></i> Статус аренды:</strong>
+                  <span class="badge" th:class="${locker.rentalStatusClass}">
+                    [[${locker.rentalStatusText}]]
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div th:if="${locker.client != null}" class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-person-circle"></i> Арендатор</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-3 text-center">
+              <div class="bg-light rounded-circle p-4 mb-3">
+                <i class="bi bi-person-fill" style="font-size: 3rem; color: #6c757d;"></i>
+              </div>
+              <a th:href="@{/ui/clients/{id}(id=${locker.client.id})}"
+                 class="btn btn-outline-primary btn-sm w-100">
+                <i class="bi bi-person-lines-fill"></i> Профиль клиента
+              </a>
+            </div>
+            <div class="col-md-9">
+              <h4>[[${locker.client.fullName}]]</h4>
+              <div class="row mt-3">
+                <div class="col-md-6">
+                  <p><strong><i class="bi bi-telephone"></i> Телефон:</strong><br>
+                    <a th:href="'tel:' + ${locker.client.phone}" class="text-decoration-none">
+                      [[${locker.client.formattedPhone}]]
+                    </a>
+                  </p>
+                  <p th:if="${locker.client.email != null}">
+                    <strong><i class="bi bi-envelope"></i> Email:</strong><br>
+                    <a th:href="'mailto:' + ${locker.client.email}" class="text-decoration-none">
+                      [[${locker.client.email}]]
+                    </a>
+                  </p>
+                </div>
+                <div class="col-md-6">
+                  <p th:if="${locker.client.age != null}">
+                    <strong><i class="bi bi-calendar-heart"></i> Возраст:</strong> [[${locker.client.age}]] лет
+                  </p>
+                  <p th:if="${locker.client.membershipType != null}">
+                    <strong><i class="bi bi-card-checklist"></i> Абонемент:</strong>
+                    <span class="badge bg-info">[[${locker.client.membershipTypeDisplay}]]</span>
+                  </p>
+                  <p th:if="${locker.client.lastVisitDate != null}">
+                    <strong><i class="bi bi-calendar-check"></i> Последнее посещение:</strong><br>
+                    [[${locker.client.lastVisitDateDisplay}]]
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="col-md-4">
+
+      <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Быстрые действия</h5>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <a th:href="@{/ui/lockers/{id}/edit(id=${locker.id})}"
+               class="btn btn-outline-primary">
+              <i class="bi bi-pencil"></i> Редактировать
+            </a>
+
+            <a th:href="@{/ui/lockers/{id}/assign(id=${locker.id})}"
+               th:if="${locker.isAvailable()}"
+               class="btn btn-success">
+              <i class="bi bi-person-plus"></i> Назначить клиента
+            </a>
+
+            <form th:action="@{/ui/lockers/{id}/release(id=${locker.id})}"
+                  method="post" class="d-grid" th:if="${locker.isOccupied()}">
+              <button type="submit" class="btn btn-warning"
+                      onclick="return confirm('Освободить шкафчик [[${locker.lockerNumber}]]?')">
+                <i class="bi bi-person-dash"></i> Освободить
+              </button>
+            </form>
+
+
+            <form th:action="@{/ui/lockers/{id}/reserve(id=${locker.id})}"
+                  method="post" class="d-grid" th:if="${locker.isAvailable()}">
+              <button type="submit" class="btn btn-outline-warning"
+                      onclick="return confirm('Забронировать шкафчик [[${locker.lockerNumber}]]?')">
+                <i class="bi bi-clock"></i> Забронировать
+              </button>
+            </form>
+
+            <div class="btn-group" role="group">
+
+              <form th:action="@{/ui/lockers/{id}/maintenance(id=${locker.id})}"
+                    method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-info"
+                        onclick="return confirm('Перевести шкафчик [[${locker.lockerNumber}]] на обслуживание?')">
+                  <i class="bi bi-wrench"></i> Обслуживание
+                </button>
+              </form>
+
+
+              <form th:action="@{/ui/lockers/{id}/repair(id=${locker.id})}"
+                    method="post" class="d-inline"
+                    th:if="${locker.status == 'MAINTENANCE' or locker.status == 'OUT_OF_SERVICE'}">
+                <button type="submit" class="btn btn-outline-success"
+                        onclick="return confirm('Восстановить шкафчик [[${locker.lockerNumber}]]?')">
+                  <i class="bi bi-check-circle"></i> Починить
+                </button>
+              </form>
+            </div>
+
+            <form th:action="@{/ui/lockers/{id}/delete(id=${locker.id})}"
+                  method="post" class="d-grid">
+              <button type="submit" class="btn btn-danger"
+                      onclick="return confirm('Удалить шкафчик [[${locker.lockerNumber}]]? Это действие нельзя отменить.')">
+                <i class="bi bi-trash"></i> Удалить шкафчик
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Статус шкафчика</h5>
+        </div>
+        <div class="card-body">
+          <div class="text-center mb-3">
+            <div th:switch="${locker.status}" class="display-4">
+              <span th:case="'AVAILABLE'"><i class="bi bi-unlock text-success"></i></span>
+              <span th:case="'OCCUPIED'"><i class="bi bi-lock text-danger"></i></span>
+              <span th:case="'RESERVED'"><i class="bi bi-clock text-warning"></i></span>
+              <span th:case="'MAINTENANCE'"><i class="bi bi-wrench text-info"></i></span>
+              <span th:case="'OUT_OF_SERVICE'"><i class="bi bi-exclamation-triangle text-secondary"></i></span>
+            </div>
+          </div>
+          <ul class="list-unstyled">
+            <li class="mb-2">
+              <i class="bi bi-circle-fill text-success me-2"></i>
+              <strong>Свободен:</strong> [[${locker.isAvailable() ? 'Да' : 'Нет'}]]
+            </li>
+            <li class="mb-2">
+              <i class="bi bi-circle-fill text-danger me-2"></i>
+              <strong>Занят:</strong> [[${locker.isOccupied() ? 'Да' : 'Нет'}]]
+            </li>
+            <li class="mb-2">
+              <i class="bi bi-circle-fill text-warning me-2"></i>
+              <strong>Забронирован:</strong> [[${locker.isReserved() ? 'Да' : 'Нет'}]]
+            </li>
+            <li class="mb-2">
+              <i class="bi bi-circle-fill" th:class="${locker.hasKey ? 'text-success' : 'text-danger'} + ' me-2'"></i>
+              <strong>Ключ:</strong> [[${locker.hasKey ? 'Есть' : 'Нет'}]]
+            </li>
+          </ul>
+        </div>
+      </div>
+
+
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-clock-history"></i> История изменений</h5>
+        </div>
+        <div class="card-body">
+          <p class="mb-1">
+            <i class="bi bi-calendar-plus"></i> <strong>Создан:</strong><br>
+            [[${locker.createdAtDisplay}]]
+          </p>
+          <p class="mb-0">
+            <i class="bi bi-calendar-check"></i> <strong>Обновлен:</strong><br>
+            [[${locker.updatedAtDisplay}]]
+          </p>
+          <hr>
+          <p class="small text-muted mb-0">
+            <i class="bi bi-info-circle"></i> ID: [[${locker.id}]]
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div th:if="${locker.client != null and locker.client.trainer != null}" class="card mt-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-person-badge"></i> Тренер клиента</h5>
+    </div>
+    <div class="card-body">
+      <div class="d-flex align-items-center">
+        <div class="bg-light rounded-circle p-3 me-3">
+          <i class="bi bi-person-badge-fill" style="font-size: 2rem; color: #6c757d;"></i>
+        </div>
+        <div>
+          <h5 class="mb-1">[[${locker.client.trainer.fullName}]]</h5>
+          <p class="mb-1">
+            <span th:if="${locker.client.trainer.specialization != null}">
+              <i class="bi bi-star"></i> [[${locker.client.trainer.specialization}]]
+            </span>
+            <span th:if="${locker.client.trainer.experienceYears != null}" class="ms-3">
+              <i class="bi bi-award"></i> Опыт: [[${locker.client.trainer.experienceYearsText}]]
+            </span>
+          </p>
+          <p class="mb-0">
+            <a th:href="@{/ui/trainers/{id}(id=${locker.client.trainer.id})}"
+               class="btn btn-outline-info btn-sm">
+              <i class="bi bi-arrow-right"></i> Профиль тренера
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="mt-5 pt-4 border-top">
+    <div class="row">
+      <div class="col-md-4">
+        <a th:href="@{/ui/lockers/{id}/edit(id=${locker.id})}" class="btn btn-primary w-100 mb-2">
+          <i class="bi bi-pencil"></i> Редактировать этот шкафчик
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a th:href="@{/ui/lockers/new}" class="btn btn-success w-100 mb-2">
+          <i class="bi bi-plus-circle"></i> Добавить новый шкафчик
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a th:href="@{/ui/lockers}" class="btn btn-outline-secondary w-100 mb-2">
+          <i class="bi bi-list"></i> Все шкафчики
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="bg-dark text-white py-4 mt-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-6">
+        <h5><i class="bi bi-box-seam"></i> SkillFitBox</h5>
+        <p class="mb-0">Система управления шкафчиками</p>
+      </div>
+      <div class="col-md-6 text-end">
+        <p class="mb-0">© 2026 SkillFitBox. Все права защищены.</p>
+        <p class="small mb-0">Текущее время: [[${#dates.format(#dates.createNow(), 'dd.MM.yyyy HH:mm')}]]</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+  setTimeout(function() {
+    var alerts = document.querySelectorAll('.alert');
+    alerts.forEach(function(alert) {
+      var bsAlert = new bootstrap.Alert(alert);
+      bsAlert.close();
+    });
+  }, 5000);
+
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('form button').forEach(function(button) {
+      if (button.textContent.includes('Удалить') ||
+          button.textContent.includes('Освободить') ||
+          button.textContent.includes('Забронировать') ||
+          button.textContent.includes('Обслуживание') ||
+          button.textContent.includes('Починить')) {
+        button.addEventListener('click', function(e) {
+          var confirmText = this.getAttribute('onclick');
+          if (confirmText) {
+            var message = confirmText.match(/confirm\('([^']+)'/);
+            if (message && !confirm(message[1])) {
+              e.preventDefault();
+            }
+          }
+        });
+      }
+    });
+  });
+</script>
+</body>
+</html>

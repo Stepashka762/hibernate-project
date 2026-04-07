@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layouts/base}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+  <title th:text="'Редактирование: ' + ${client.fullName}">Редактирование клиента</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+      <li class="breadcrumb-item"><a th:href="@{/ui/clients}">Клиенты</a></li>
+      <li class="breadcrumb-item">
+        <a th:href="@{/ui/clients/{id}(id=${client.id})}" th:text="${client.fullName}"></a>
+      </li>
+      <li class="breadcrumb-item active">Редактирование</li>
+    </ol>
+  </nav>
+
+  <div class="card">
+    <div class="card-header bg-warning text-dark">
+      <h5 class="mb-0">
+        <i class="bi bi-pencil-square"></i>
+        Редактирование клиента: <span th:text="${client.fullName}"></span>
+      </h5>
+    </div>
+    <div class="card-body">
+      <form th:action="@{/ui/clients/{id}(id=${client.id})}" method="post" th:object="${client}"
+            class="needs-validation" novalidate>
+
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle"></i>
+          ID клиента: <strong th:text="${client.id}"></strong> |
+          Дата регистрации: <strong th:text="${#temporals.format(client.createdAt, 'dd.MM.yyyy')}"></strong>
+        </div>
+
+        <ul class="nav nav-tabs mb-4" id="editClientTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="basic-tab" data-bs-toggle="tab"
+                    data-bs-target="#basic" type="button" role="tab">
+              <i class="bi bi-person"></i> Основное
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="contact-tab" data-bs-toggle="tab"
+                    data-bs-target="#contact" type="button" role="tab">
+              <i class="bi bi-telephone"></i> Контакты
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="membership-tab" data-bs-toggle="tab"
+                    data-bs-target="#membership" type="button" role="tab">
+              <i class="bi bi-calendar-check"></i> Членство
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="additional-tab" data-bs-toggle="tab"
+                    data-bs-target="#additional" type="button" role="tab">
+              <i class="bi bi-info-circle"></i> Дополнительно
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="editClientTabsContent">
+          <!-- Вкладка Основное -->
+          <div class="tab-pane fade show active" id="basic" role="tabpanel">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="surname" class="form-label">Фамилия *</label>
+                  <input type="text" class="form-control" id="surname" th:field="*{surname}" required>
+                  <div class="invalid-feedback">Пожалуйста, введите фамилию</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="name" class="form-label">Имя *</label>
+                  <input type="text" class="form-control" id="name" th:field="*{name}" required>
+                  <div class="invalid-feedback">Пожалуйста, введите имя</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="patronymic" class="form-label">Отчество</label>
+                  <input type="text" class="form-control" id="patronymic" th:field="*{patronymic}">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="birthday" class="form-label">Дата рождения</label>
+                  <input type="date" class="form-control" id="birthday" th:field="*{birthday}">
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="tab-pane fade" id="contact" role="tabpanel">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="phone" class="form-label">Телефон *</label>
+                  <input type="tel" class="form-control" id="phone" th:field="*{phone}"
+                         pattern="^[\+]?[0-9\s\-\(\)]+$" required>
+                  <div class="invalid-feedback">Пожалуйста, введите корректный номер телефона</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="email" class="form-label">Email</label>
+                  <input type="email" class="form-control" id="email" th:field="*{email}">
+                  <div class="invalid-feedback">Пожалуйста, введите корректный email</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="trainer" class="form-label">Тренер</label>
+                  <select class="form-select" id="trainer" th:field="*{trainer.id}">
+                    <option value="">-- Без тренера --</option>
+                    <option th:each="trainer : ${trainers}"
+                            th:value="${trainer.id}"
+                            th:text="${trainer.fullName}"
+                            th:selected="${client.trainer != null && client.trainer.id == trainer.id}">
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">Статус</label>
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox"
+                           role="switch" id="isActive" th:field="*{isActive}">
+                    <label class="form-check-label" for="isActive">
+                      <span th:if="${client.isActive}" class="text-success">Активен</span>
+                      <span th:unless="${client.isActive}" class="text-danger">Неактивен</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="tab-pane fade" id="membership" role="tabpanel">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="membershipType" class="form-label">Тип членства</label>
+                  <select class="form-select" id="membershipType" th:field="*{membershipType}">
+                    <option th:each="type : ${T(ru.skillfitbox.entity.Client.MembershipType).values()}"
+                            th:value="${type}"
+                            th:text="${type}"
+                            th:selected="${client.membershipType == type}">
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="membershipStartDate" class="form-label">Дата начала</label>
+                  <input type="date" class="form-control" id="membershipStartDate"
+                         th:field="*{membershipStartDate}">
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="membershipEndDate" class="form-label">Дата окончания</label>
+                  <input type="date" class="form-control" id="membershipEndDate"
+                         th:field="*{membershipEndDate}">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="preferredWorkoutTime" class="form-label">Предпочтительное время</label>
+                  <input type="text" class="form-control" id="preferredWorkoutTime"
+                         th:field="*{preferredWorkoutTime}"
+                         placeholder="утро, день, вечер">
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="lastVisitDate" class="form-label">Последнее посещение</label>
+                  <input type="date" class="form-control" id="lastVisitDate"
+                         th:field="*{lastVisitDate}">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="totalVisits" class="form-label">Всего посещений</label>
+                  <input type="number" class="form-control" id="totalVisits"
+                         th:field="*{totalVisits}" min="0">
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="loyaltyPoints" class="form-label">Баллы лояльности</label>
+              <div class="input-group">
+                <input type="number" class="form-control" id="loyaltyPoints"
+                       th:field="*{loyaltyPoints}" min="0">
+                <span class="input-group-text">
+                                        <i class="bi bi-star"></i>
+                                    </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="additional" role="tabpanel">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="emergencyContactName" class="form-label">Экстренный контакт (имя)</label>
+                  <input type="text" class="form-control" id="emergencyContactName"
+                         th:field="*{emergencyContactName}">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="emergencyContactPhone" class="form-label">Экстренный контакт (телефон)</label>
+                  <input type="tel" class="form-control" id="emergencyContactPhone"
+                         th:field="*{emergencyContactPhone}">
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="medicalConditions" class="form-label">Медицинские условия</label>
+              <textarea class="form-control" id="medicalConditions" th:field="*{medicalConditions}"
+                        rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="notes" class="form-label">Заметки</label>
+              <textarea class="form-control" id="notes" th:field="*{notes}" rows="4"></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="profilePictureUrl" class="form-label">Фото профиля (URL)</label>
+              <input type="url" class="form-control" id="profilePictureUrl"
+                     th:field="*{profilePictureUrl}" placeholder="https://example.com/photo.jpg">
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+
+        <div class="d-flex justify-content-between">
+          <div>
+            <a th:href="@{/ui/clients/{id}(id=${client.id})}" class="btn btn-outline-secondary">
+              <i class="bi bi-x-circle"></i> Отмена
+            </a>
+            <a th:href="@{/ui/clients/{id}/detail(id=${client.id})}" class="btn btn-outline-info ms-2">
+              <i class="bi bi-info-circle"></i> Подробнее
+            </a>
+          </div>
+          <div>
+            <button type="reset" class="btn btn-outline-warning me-2">
+              <i class="bi bi-arrow-counterclockwise"></i> Сбросить
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-circle"></i> Сохранить изменения
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card-footer">
+      <small class="text-muted">
+        Последнее обновление:
+        <span th:if="${client.updatedAt}" th:text="${#temporals.format(client.updatedAt, 'dd.MM.yyyy HH:mm')}"></span>
+        <span th:unless="${client.updatedAt}">не обновлялось</span>
+      </small>
+    </div>
+  </div>
+
+
+  <div class="row mt-4">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <i class="bi bi-calendar-check text-primary fs-1"></i>
+          <h5 class="mt-2" th:text="${client.totalVisits ?: 0}">0</h5>
+          <p class="text-muted mb-0">Всего посещений</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <i class="bi bi-star text-warning fs-1"></i>
+          <h5 class="mt-2" th:text="${client.loyaltyPoints ?: 0}">0</h5>
+          <p class="text-muted mb-0">Баллов лояльности</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <i class="bi bi-clock-history text-info fs-1"></i>
+          <h5 class="mt-2" th:if="${client.age}" th:text="${client.age} + ' лет'">-</h5>
+          <h5 class="mt-2" th:unless="${client.age}">-</h5>
+          <p class="text-muted mb-0">Возраст</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div layout:fragment="scripts">
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const triggerTabList = [].slice.call(document.querySelectorAll('#editClientTabs button'));
+        triggerTabList.forEach(function (triggerEl) {
+            const tabTrigger = new bootstrap.Tab(triggerEl);
+
+            triggerEl.addEventListener('click', function (event) {
+                event.preventDefault();
+                tabTrigger.show();
+            });
+        });
+
+
+        const form = document.querySelector('.needs-validation');
+        if (form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            });
+        }
+
+
+        const phoneInput = document.getElementById('phone');
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length === 11) {
+                    value = value.replace(/(\d{1})(\d{3})(\d{3})(\d{2})(\d{2})/, '+$1 ($2) $3-$4-$5');
+                }
+                e.target.value = value;
+            });
+        }
+
+
+        const emergencyPhoneInput = document.getElementById('emergencyContactPhone');
+        if (emergencyPhoneInput) {
+            emergencyPhoneInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length === 11) {
+                    value = value.replace(/(\d{1})(\d{3})(\d{3})(\d{2})(\d{2})/, '+$1 ($2) $3-$4-$5');
+                }
+                e.target.value = value;
+            });
+        }
+
+
+        const endDateInput = document.getElementById('membershipEndDate');
+        const startDateInput = document.getElementById('membershipStartDate');
+
+        if (startDateInput && endDateInput) {
+            startDateInput.addEventListener('change', function() {
+                if (startDateInput.value && !endDateInput.value) {
+                    const startDate = new Date(startDateInput.value);
+                    startDate.setMonth(startDate.getMonth() + 1);
+                    endDateInput.value = startDate.toISOString().split('T')[0];
+                }
+            });
+        }
+    });
+  </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layouts/base}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+  <title th:text="'Редактирование: ' + ${trainer.fullName}">Редактирование тренера</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+      <li class="breadcrumb-item"><a th:href="@{/ui/trainers}">Тренеры</a></li>
+      <li class="breadcrumb-item">
+        <a th:href="@{/ui/trainers/{id}(id=${trainer.id})}" th:text="${trainer.fullName}"></a>
+      </li>
+      <li class="breadcrumb-item active">Редактирование</li>
+    </ol>
+  </nav>
+
+  <div class="card">
+    <div class="card-header bg-warning text-dark">
+      <h5 class="mb-0">
+        <i class="bi bi-pencil-square"></i>
+        Редактирование тренера: <span th:text="${trainer.fullName}"></span>
+      </h5>
+    </div>
+    <div class="card-body">
+      <form th:action="@{/ui/trainers/{id}(id=${trainer.id})}" method="post" th:object="${trainer}"
+            class="needs-validation" novalidate>
+
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle"></i>
+          ID тренера: <strong th:text="${trainer.id}"></strong> |
+          Дата регистрации: <strong th:text="${#temporals.format(trainer.createdAt, 'dd.MM.yyyy')}"></strong>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="surname" class="form-label">Фамилия *</label>
+              <input type="text" class="form-control" id="surname" th:field="*{surname}" required>
+              <div class="invalid-feedback">Пожалуйста, введите фамилию</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="name" class="form-label">Имя *</label>
+              <input type="text" class="form-control" id="name" th:field="*{name}" required>
+              <div class="invalid-feedback">Пожалуйста, введите имя</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="patronymic" class="form-label">Отчество</label>
+              <input type="text" class="form-control" id="patronymic" th:field="*{patronymic}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="phone" class="form-label">Телефон *</label>
+              <input type="tel" class="form-control" id="phone" th:field="*{phone}"
+                     pattern="^[\+]?[0-9\s\-\(\)]+$" required>
+              <div class="invalid-feedback">Пожалуйста, введите корректный номер телефона</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="status" class="form-label">Статус *</label>
+              <select class="form-select" id="status" th:field="*{status}" required>
+                <option th:each="status : ${T(ru.skillfitbox.entity.Trainer.TrainerStatus).values()}"
+                        th:value="${status}"
+                        th:text="${status.name() == 'WORKING' ? 'Работает' :
+                                                     status.name() == 'VACATION' ? 'В отпуске' :
+                                                     'Уволен'}"
+                        th:selected="${trainer.status == status}">
+                </option>
+              </select>
+              <div class="invalid-feedback">Пожалуйста, выберите статус</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="specialization" class="form-label">Специализация</label>
+              <input type="text" class="form-control" id="specialization"
+                     placeholder="Например: Фитнес, Йога, Бодибилдинг"
+                     th:field="*{specialization}">
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="experience" class="form-label">Опыт работы (лет)</label>
+          <input type="number" class="form-control" id="experience" min="0" max="50"
+                 placeholder="Количество лет опыта"
+                 th:field="*{experience}">
+        </div>
+
+        <div class="mb-4">
+          <label for="certifications" class="form-label">Сертификаты и квалификации</label>
+          <textarea class="form-control" id="certifications" rows="3"
+                    placeholder="Перечислите сертификаты и квалификации"
+                    th:field="*{certifications}"></textarea>
+        </div>
+
+        <div class="mb-4">
+          <label for="workSchedule" class="form-label">График работы</label>
+          <textarea class="form-control" id="workSchedule" rows="2"
+                    placeholder="Например: Пн-Пт: 9:00-18:00, Сб: 10:00-16:00"
+                    th:field="*{workSchedule}"></textarea>
+        </div>
+
+        <div class="mb-4">
+          <label for="notes" class="form-label">Заметки</label>
+          <textarea class="form-control" id="notes" rows="3"
+                    placeholder="Дополнительная информация о тренере"
+                    th:field="*{notes}"></textarea>
+        </div>
+
+
+        <div class="d-flex justify-content-between">
+          <div>
+            <a th:href="@{/ui/trainers/{id}(id=${trainer.id})}" class="btn btn-outline-secondary">
+              <i class="bi bi-x-circle"></i> Отмена
+            </a>
+          </div>
+          <div>
+            <button type="reset" class="btn btn-outline-warning me-2">
+              <i class="bi bi-arrow-counterclockwise"></i> Сбросить
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-circle"></i> Сохранить изменения
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card-footer">
+      <small class="text-muted">
+        Последнее обновление:
+        <span th:if="${trainer.updatedAt}" th:text="${#temporals.format(trainer.updatedAt, 'dd.MM.yyyy HH:mm')}"></span>
+        <span th:unless="${trainer.updatedAt}">не обновлялось</span>
+      </small>
+    </div>
+  </div>
+
+
+  <div class="row mt-4">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <i class="bi bi-people text-primary fs-1"></i>
+          <h5 class="mt-2" th:text="${trainer.clients ? #lists.size(trainer.clients) : 0}">0</h5>
+          <p class="text-muted mb-0">Клиентов</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <i class="bi bi-calendar-week text-success fs-1"></i>
+          <h5 class="mt-2">
+            <span th:if="${trainer.experience}" th:text="${trainer.experience} + ' лет'"></span>
+            <span th:unless="${trainer.experience}">-</span>
+          </h5>
+          <p class="text-muted mb-0">Опыт работы</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <i class="bi bi-clock-history text-info fs-1"></i>
+          <h5 class="mt-2" th:text="${#temporals.format(trainer.createdAt, 'dd.MM.yyyy')}"></h5>
+          <p class="text-muted mb-0">Работает с</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div layout:fragment="scripts">
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const form = document.querySelector('.needs-validation');
+        if (form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            });
+        }
+
+
+        const phoneInput = document.getElementById('phone');
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length === 11) {
+                    value = value.replace(/(\d{1})(\d{3})(\d{3})(\d{2})(\d{2})/, '+$1 ($2) $3-$4-$5');
+                }
+                e.target.value = value;
+            });
+        }
+
+
+        const statusSelect = document.getElementById('status');
+        const specializationInput = document.getElementById('specialization');
+
+        if (statusSelect && specializationInput && !specializationInput.value) {
+            statusSelect.addEventListener('change', function() {
+                if (this.value === 'VACATION' && !specializationInput.value) {
+                    specializationInput.value = 'В отпуске';
+                } else if (this.value === 'FIRED' && !specializationInput.value) {
+                    specializationInput.value = 'Уволен';
+                }
+            });
+        }
+    });
+  </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Клиенты</title>
+</head>
+<body>
+<h1>Список клиентов</h1>
+<a th:href="@{/ui/clients/new}">Добавить клиента</a>
+
+<table>
+  <tr>
+    <th>ID</th>
+    <th>ФИО</th>
+    <th>Телефон</th>
+    <th>Действия</th>
+  </tr>
+  <tr th:each="client : ${clients}">
+    <td th:text="${client.id}"></td>
+    <td th:text="${client.surname + ' ' + client.name}"></td>
+    <td th:text="${client.phone}"></td>
+    <td>
+      <a th:href="@{/ui/clients/{id}/view(id=${client.id})}">Просмотр</a>
+      <a th:href="@{/ui/clients/{id}/edit(id=${client.id})}">Редактировать</a>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

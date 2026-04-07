@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренер: [[${trainer.fullName}]]</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/">🏋️ SkillFitBox</a>
+    <div class="navbar-nav">
+      <a class="nav-link" th:href="@{/ui/clients}">Клиенты</a>
+      <a class="nav-link active" th:href="@{/ui/trainers}">Тренеры</a>
+      <a class="nav-link" th:href="@{/ui/services}">Услуги</a>
+      <a class="nav-link" th:href="@{/ui/lockers}">Шкафчики</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+
+  <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+    [[${successMessage}]]
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    [[${errorMessage}]]
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+      <i class="bi bi-person-badge"></i>
+      Тренер: [[${trainer.fullName}]]
+    </h1>
+    <a th:href="@{/ui/trainers}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left"></i> Назад к списку
+    </a>
+  </div>
+
+  <div class="row">
+
+    <div class="col-md-8">
+
+      <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="bi bi-info-circle"></i> Основная информация</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <table class="table table-borderless">
+                <tr>
+                  <th width="40%">Фамилия:</th>
+                  <td>[[${trainer.surname}]]</td>
+                </tr>
+                <tr>
+                  <th>Имя:</th>
+                  <td>[[${trainer.name}]]</td>
+                </tr>
+                <tr th:if="${trainer.patronymic}">
+                  <th>Отчество:</th>
+                  <td>[[${trainer.patronymic}]]</td>
+                </tr>
+                <tr>
+                  <th>Телефон:</th>
+                  <td>[[${trainer.phone}]]</td>
+                </tr>
+                <tr th:if="${trainer.email}">
+                  <th>Email:</th>
+                  <td>[[${trainer.email}]]</td>
+                </tr>
+              </table>
+            </div>
+            <div class="col-md-6">
+              <table class="table table-borderless">
+                <tr>
+                  <th width="40%">Статус:</th>
+                  <td>
+                    <span th:switch="${trainer.status}">
+                      <span th:case="'WORKING'" class="badge bg-success">Работает</span>
+                      <span th:case="'VACATION'" class="badge bg-warning">В отпуске</span>
+                      <span th:case="'SICK_LEAVE'" class="badge bg-info">На больничном</span>
+                      <span th:case="'FIRED'" class="badge bg-danger">Уволен</span>
+                      <span th:case="'TRIAL'" class="badge bg-secondary">Испытательный срок</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr th:if="${trainer.hireDate}">
+                  <th>Дата приема:</th>
+                  <td th:text="${#temporals.format(trainer.hireDate, 'dd.MM.yyyy')}"></td>
+                </tr>
+                <tr th:if="${trainer.birthday}">
+                  <th>Дата рождения:</th>
+                  <td th:text="${#temporals.format(trainer.birthday, 'dd.MM.yyyy')}"></td>
+                </tr>
+                <tr th:if="${trainer.specialization}">
+                  <th>Специализация:</th>
+                  <td>[[${trainer.specialization}]]</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div th:if="${trainer.description or trainer.experienceYears}" class="card mb-4">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> Дополнительная информация</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div th:if="${trainer.experienceYears}" class="col-md-6 mb-3">
+              <strong>Опыт работы:</strong> [[${trainer.experienceYears}]] лет
+            </div>
+            <div th:if="${trainer.education}" class="col-md-6 mb-3">
+              <strong>Образование:</strong> [[${trainer.education}]]
+            </div>
+          </div>
+          <div th:if="${trainer.description}" class="mt-3">
+            <strong>Описание:</strong>
+            <p class="mt-2">[[${trainer.description}]]</p>
+          </div>
+        </div>
+      </div>
+
+
+      <div th:if="${trainer.workSchedule}" class="card mb-4">
+        <div class="card-header bg-warning text-white">
+          <h5 class="mb-0"><i class="bi bi-calendar-week"></i> График работы</h5>
+        </div>
+        <div class="card-body">
+          <pre class="mb-0">[[${trainer.workSchedule}]]</pre>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="col-md-4">
+
+      <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+          <h5 class="mb-0"><i class="bi bi-graph-up"></i> Статистика</h5>
+        </div>
+        <div class="card-body">
+          <div class="text-center mb-4">
+            <h2 th:text="${clientCount != null ? clientCount : '0'}">0</h2>
+            <p class="text-muted mb-0">Клиентов</p>
+          </div>
+          <div th:if="${trainer.hourlyRate}" class="text-center mb-4">
+            <h2 th:text="${trainer.hourlyRate} + ' ₽'">1000 ₽</h2>
+            <p class="text-muted mb-0">Ставка в час</p>
+          </div>
+          <div th:if="${trainer.rating}" class="text-center">
+            <div class="mb-2">
+              <span class="h4">[[${trainer.rating}]]</span>
+              <small class="text-muted">/5</small>
+            </div>
+            <div class="rating-stars mb-2">
+              <i th:each="i : ${#numbers.sequence(1, 5)}"
+                 th:class="${i <= trainer.rating} ? 'bi bi-star-fill text-warning' : 'bi bi-star text-secondary'"></i>
+            </div>
+            <p class="text-muted mb-0">Рейтинг</p>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+          <h5 class="mb-0"><i class="bi bi-telephone"></i> Контакты</h5>
+        </div>
+        <div class="card-body">
+          <div class="mb-2">
+            <i class="bi bi-telephone me-2"></i>
+            <a th:href="'tel:' + ${trainer.phone}">[[${trainer.phone}]]</a>
+          </div>
+          <div th:if="${trainer.email}" class="mb-2">
+            <i class="bi bi-envelope me-2"></i>
+            <a th:href="'mailto:' + ${trainer.email}">[[${trainer.email}]]</a>
+          </div>
+          <div th:if="${trainer.telegram}" class="mb-2">
+            <i class="bi bi-telegram me-2"></i>
+            <span>[[${trainer.telegram}]]</span>
+          </div>
+          <div th:if="${trainer.whatsapp}" class="mb-2">
+            <i class="bi bi-whatsapp me-2"></i>
+            <span>[[${trainer.whatsapp}]]</span>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="card">
+        <div class="card-header bg-danger text-white">
+          <h5 class="mb-0"><i class="bi bi-gear"></i> Действия</h5>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <a th:href="@{/ui/trainers/edit/{id}(id=${trainer.id})}" class="btn btn-warning">
+              <i class="bi bi-pencil"></i> Редактировать
+            </a>
+
+            <div th:if="${trainer.status.name() != 'FIRED'}" class="d-grid">
+              <a th:href="@{/ui/clients/by-trainer/{id}(id=${trainer.id})}" class="btn btn-info">
+                <i class="bi bi-people"></i> Клиенты тренера
+              </a>
+            </div>
+
+            <form th:action="@{/ui/trainers/{id}/delete(id=${trainer.id})}" method="post" class="d-grid">
+              <button type="submit" class="btn btn-danger" onclick="return confirm('Удалить тренера?')">
+                <i class="bi bi-trash"></i> Удалить
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div th:if="${clients != null and !clients.isEmpty()}" class="card mt-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-people"></i> Клиенты тренера ([[${clients.size()}]])</h5>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+          <tr>
+            <th>ФИО</th>
+            <th>Телефон</th>
+            <th>Статус</th>
+            <th>Действия</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="client : ${clients}">
+            <td>[[${client.fullName}]]</td>
+            <td>[[${client.phone}]]</td>
+            <td>
+              <span th:if="${client.active}" class="badge bg-success">Активен</span>
+              <span th:unless="${client.active}" class="badge bg-danger">Неактивен</span>
+            </td>
+            <td>
+              <a th:href="@{/ui/clients/{id}(id=${client.id})}" class="btn btn-sm btn-info">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+  <div th:if="${trainer.notes != null and !trainer.notes.isEmpty()}" class="card mt-4">
+    <div class="card-header">
+      <h5 class="mb-0"><i class="bi bi-sticky"></i> Заметки</h5>
+    </div>
+    <div class="card-body">
+      <div class="alert alert-light border">
+        [[${trainer.notes}]]
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="bg-dark text-white py-3 mt-5">
+  <div class="container text-center">
+    <p class="mb-0">© 2026 SkillFitBox. Все права защищены.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+  setTimeout(function() {
+    var alerts = document.querySelectorAll('.alert');
+    alerts.forEach(function(alert) {
+      var bsAlert = new bootstrap.Alert(alert);
+      bsAlert.close();
+    });
+  }, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="sidebar(activePage)">
+    <div class="sidebar">
+        <div class="sidebar-header p-3">
+            <div class="d-flex align-items-center">
+                <div class="avatar me-3">
+                    <i class="bi bi-person-circle text-white fs-3"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0 text-white">Администратор</h6>
+                    <small class="text-muted">Менеджер фитнес-центра</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}" th:classappend="${activePage == 'home' ? 'active' : ''}">
+                        <i class="bi bi-house-door"></i> Главная
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/ui/clients}" th:classappend="${activePage == 'clients' ? 'active' : ''}">
+                        <i class="bi bi-people"></i> Клиенты
+                        <span class="badge bg-primary float-end" th:text="${clientCount ?: ''}"></span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/ui/trainers}" th:classappend="${activePage == 'trainers' ? 'active' : ''}">
+                        <i class="bi bi-person-badge"></i> Тренеры
+                        <span class="badge bg-success float-end" th:text="${trainerCount ?: ''}"></span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/ui/lockers}" th:classappend="${activePage == 'lockers' ? 'active' : ''}">
+                        <i class="bi bi-box"></i> Шкафчики
+                        <span class="badge bg-info float-end" th:text="${lockerCount ?: ''}"></span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/ui/services}" th:classappend="${activePage == 'services' ? 'active' : ''}">
+                        <i class="bi bi-list-check"></i> Услуги
+                        <span class="badge bg-warning float-end" th:text="${serviceCount ?: ''}"></span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="p-3">
+                <h6 class="text-uppercase text-muted mb-3">Быстрые действия</h6>
+                <div class="d-grid gap-2">
+                    <a th:href="@{/ui/clients/new}" class="btn btn-sm btn-outline-light">
+                        <i class="bi bi-person-plus"></i> Новый клиент
+                    </a>
+                    <a th:href="@{/ui/trainers/new}" class="btn btn-sm btn-outline-light">
+                        <i class="bi bi-person-plus"></i> Новый тренер
+                    </a>
+                    <a th:href="@{/ui/lockers/available}" class="btn btn-sm btn-outline-light">
+                        <i class="bi bi-box"></i> Свободные шкафчики
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

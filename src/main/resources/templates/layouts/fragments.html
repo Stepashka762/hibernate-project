@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="page-styles">
+</th:block>
+<th:block th:fragment="page-actions">
+</th:block>
+
+
+<th:block th:fragment="breadcrumbs(home, current)">
+    <li class="breadcrumb-item" th:each="crumb : ${home}" th:unless="${crumb == null}">
+        <a th:href="${crumb.url}" th:text="${crumb.name}"></a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page" th:text="${current}"></li>
+</th:block>
+
+<th:block th:fragment="confirmation-modal(id, title, message, action)">
+    <div class="modal fade" th:id="${id}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" th:text="${title}">Подтверждение</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p th:text="${message}">Вы уверены?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-danger" th:onclick="${action}">Подтвердить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+
+<th:block th:fragment="alert(type, message)">
+    <div class="alert alert-dismissible fade show" th:classappend="'alert-' + ${type}" role="alert">
+        <i th:classappend="${type == 'success' ? 'bi bi-check-circle-fill' :
+                               type == 'danger' ? 'bi bi-exclamation-triangle-fill' :
+                               type == 'info' ? 'bi bi-info-circle-fill' : 'bi bi-exclamation-circle-fill'}"></i>
+        <span th:text="${message}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</th:block>
+
+
+<th:block th:fragment="stat-card(icon, title, value, color)">
+    <div class="stat-card" th:style="'background: ' + ${color}">
+        <div class="d-flex align-items-center">
+            <i th:classappend="${icon}" class="display-6 me-3"></i>
+            <div>
+                <h3 th:text="${value}">0</h3>
+                <p th:text="${title}" class="mb-0">Заголовок</p>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+
+<th:block th:fragment="quick-action(icon, text, url)">
+    <a th:href="@{${url}}" class="quick-action-btn">
+        <i th:classappend="${icon}"></i>
+        <span th:text="${text}"></span>
+    </a>
+</th:block>
+
+
+<th:block th:fragment="sortable-table">
+    <script>
+        function sortTable(tableId, column, order) {
+            const table = document.getElementById(tableId);
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+
+            rows.sort((a, b) => {
+                const aValue = a.querySelector(`td:nth-child(${column + 1})`).textContent;
+                const bValue = b.querySelector(`td:nth-child(${column + 1})`).textContent;
+
+                if (order === 'asc') {
+                    return aValue.localeCompare(bValue);
+                } else {
+                    return bValue.localeCompare(aValue);
+                }
+            });
+
+            rows.forEach(row => tbody.appendChild(row));
+        }
+    </script>
+</th:block>
+</body>
+</html>

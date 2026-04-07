@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Панель управления - SkillFitBox</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+  <style>
+    .stat-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-left: 4px solid;
+    }
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .stat-card.border-primary { border-left-color: #0d6efd; }
+    .stat-card.border-success { border-left-color: #198754; }
+    .stat-card.border-warning { border-left-color: #ffc107; }
+    .stat-card.border-info { border-left-color: #0dcaf0; }
+
+    .quick-action-btn {
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+    .quick-action-btn:hover {
+      transform: scale(1.05);
+      border-color: var(--bs-primary);
+    }
+
+    .progress {
+      background-color: #e9ecef;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      border-radius: 10px;
+    }
+
+    .alert {
+      border-left: 4px solid;
+    }
+    .alert-warning { border-left-color: #ffc107; }
+    .alert-danger { border-left-color: #dc3545; }
+    .alert-info { border-left-color: #0dcaf0; }
+
+    .navbar-brand {
+      font-size: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .quick-action-btn span {
+        font-size: 0.8rem;
+      }
+      .display-6 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4 shadow">
+  <div class="container">
+    <a class="navbar-brand fw-bold" th:href="@{/}">
+      <i class="bi bi-speedometer2 me-2"></i> SkillFitBox
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link active" th:href="@{/dashboard}">
+            <i class="bi bi-speedometer2 me-1"></i> Панель управления
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/ui/clients}">
+            <i class="bi bi-people me-1"></i> Клиенты
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/ui/trainers}">
+            <i class="bi bi-person-badge me-1"></i> Тренеры
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/ui/lockers}">
+            <i class="bi bi-box-seam me-1"></i> Шкафчики
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/statistics}">
+            <i class="bi bi-graph-up me-1"></i> Статистика
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/reports}">
+            <i class="bi bi-file-earmark-text me-1"></i> Отчеты
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <div th:if="${successMessage != null and not #strings.isEmpty(successMessage)}"
+       class="alert alert-success alert-dismissible fade show animate__animated animate__fadeIn" role="alert">
+    <i class="bi bi-check-circle me-2"></i>
+    <span th:text="${successMessage}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <div th:if="${errorMessage != null and not #strings.isEmpty(errorMessage)}"
+       class="alert alert-danger alert-dismissible fade show animate__animated animate__fadeIn" role="alert">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <span th:text="${errorMessage}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+    <div class="mb-3 mb-md-0">
+      <h1 class="display-6 fw-bold text-primary">
+        <i class="bi bi-speedometer2 me-2"></i>Панель управления
+      </h1>
+      <p class="text-muted mb-0">
+        <i class="bi bi-calendar me-1"></i>
+        <span th:text="${formattedDateTime}">01.01.2026 00:00</span>
+      </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a th:href="@{/statistics}" class="btn btn-primary">
+        <i class="bi bi-graph-up me-1"></i> Статистика
+      </a>
+      <a th:href="@{/reports}" class="btn btn-success">
+        <i class="bi bi-file-earmark-text me-1"></i> Отчеты
+      </a>
+      <a th:href="@{/reports/print}" class="btn btn-warning">
+        <i class="bi bi-printer me-1"></i> Печать
+      </a>
+    </div>
+  </div>
+
+
+  <div class="row mb-4 g-3">
+    <div class="col-xl-3 col-md-6">
+      <div class="card stat-card border-primary h-100 animate__animated animate__fadeInUp">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="bi bi-people-fill display-4 text-primary"></i>
+          </div>
+          <h5 class="card-title text-muted mb-2">Клиенты</h5>
+          <h2 class="fw-bold text-primary mb-3" th:text="${totalClients != null ? totalClients : 0}">0</h2>
+          <div class="d-flex justify-content-around small">
+            <div>
+              <span class="badge bg-success rounded-pill p-2" th:text="${activeClients != null ? activeClients : 0}">0</span>
+              <div class="text-success mt-1">Активных</div>
+            </div>
+            <div>
+              <span class="badge bg-secondary rounded-pill p-2" th:text="${inactiveClients != null ? inactiveClients : 0}">0</span>
+              <div class="text-secondary mt-1">Неактивных</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-top-0 text-center pt-0">
+          <a th:href="@{/ui/clients}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-arrow-right me-1"></i> Подробнее
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="card stat-card border-success h-100 animate__animated animate__fadeInUp" style="animation-delay: 0.1s">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="bi bi-person-badge display-4 text-success"></i>
+          </div>
+          <h5 class="card-title text-muted mb-2">Тренеры</h5>
+          <h2 class="fw-bold text-success mb-3" th:text="${totalTrainers != null ? totalTrainers : 0}">0</h2>
+          <div class="d-flex justify-content-center small">
+            <div>
+              <span class="badge bg-success rounded-pill p-2" th:text="${workingTrainers != null ? workingTrainers : 0}">0</span>
+              <div class="text-success mt-1">Работают</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-top-0 text-center pt-0">
+          <a th:href="@{/ui/trainers}" class="btn btn-sm btn-outline-success">
+            <i class="bi bi-arrow-right me-1"></i> Подробнее
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="card stat-card border-warning h-100 animate__animated animate__fadeInUp" style="animation-delay: 0.2s">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="bi bi-box-seam display-4 text-warning"></i>
+          </div>
+          <h5 class="card-title text-muted mb-2">Шкафчики</h5>
+          <h2 class="fw-bold text-warning mb-3" th:text="${totalLockers != null ? totalLockers : 0}">0</h2>
+          <div class="d-flex justify-content-around small">
+            <div>
+              <span class="badge bg-success rounded-pill p-2" th:text="${availableLockers != null ? availableLockers : 0}">0</span>
+              <div class="text-success mt-1">Свободно</div>
+            </div>
+            <div>
+              <span class="badge bg-warning rounded-pill p-2" th:text="${occupiedLockers != null ? occupiedLockers : 0}">0</span>
+              <div class="text-warning mt-1">Занято</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-top-0 text-center pt-0">
+          <a th:href="@{/ui/lockers}" class="btn btn-sm btn-outline-warning">
+            <i class="bi bi-arrow-right me-1"></i> Подробнее
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+      <div class="card stat-card border-info h-100 animate__animated animate__fadeInUp" style="animation-delay: 0.3s">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="bi bi-list-check display-4 text-info"></i>
+          </div>
+          <h5 class="card-title text-muted mb-2">Услуги</h5>
+          <h2 class="fw-bold text-info mb-3" th:text="${totalServices != null ? totalServices : 0}">0</h2>
+          <div class="d-flex justify-content-center small">
+            <div>
+              <span class="badge bg-info rounded-pill p-2" th:text="${activeServices != null ? activeServices : 0}">0</span>
+              <div class="text-info mt-1">Активных</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-top-0 text-center pt-0">
+          <a th:href="@{/ui/services}" class="btn btn-sm btn-outline-info">
+            <i class="bi bi-arrow-right me-1"></i> Подробнее
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="card shadow-sm mb-4 animate__animated animate__fadeIn">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+      <h5 class="mb-0"><i class="bi bi-lightning-charge text-warning me-2"></i>Быстрые действия</h5>
+      <span class="badge bg-primary">6 действий</span>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-xl-2 col-md-4 col-sm-6">
+          <a th:href="@{/ui/clients/new}" class="btn btn-outline-primary quick-action-btn">
+            <i class="bi bi-person-plus display-5 mb-2 text-primary"></i>
+            <span class="fw-medium">Новый клиент</span>
+          </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-sm-6">
+          <a th:href="@{/ui/trainers/new}" class="btn btn-outline-success quick-action-btn">
+            <i class="bi bi-person-badge display-5 mb-2 text-success"></i>
+            <span class="fw-medium">Новый тренер</span>
+          </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-sm-6">
+          <a th:href="@{/ui/lockers/new}" class="btn btn-outline-warning quick-action-btn">
+            <i class="bi bi-box display-5 mb-2 text-warning"></i>
+            <span class="fw-medium">Новый шкафчик</span>
+          </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-sm-6">
+          <a th:href="@{/ui/clients/expiring}" class="btn btn-outline-danger quick-action-btn">
+            <i class="bi bi-calendar-x display-5 mb-2 text-danger"></i>
+            <span class="fw-medium">Истекающие абонементы</span>
+            <small th:if="${expiringSoon > 0}" class="text-danger mt-1">
+              <span th:text="${expiringSoon}"></span> шт.
+            </small>
+          </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-sm-6">
+          <a th:href="@{/ui/clients/birthday}" class="btn btn-outline-info quick-action-btn">
+            <i class="bi bi-balloon display-5 mb-2 text-info"></i>
+            <span class="fw-medium">Дни рождения</span>
+            <small th:if="${birthdaysToday > 0}" class="text-info mt-1">
+              <span th:text="${birthdaysToday}"></span> сегодня
+            </small>
+          </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-sm-6">
+          <a th:href="@{/reports}" class="btn btn-outline-secondary quick-action-btn">
+            <i class="bi bi-printer display-5 mb-2 text-secondary"></i>
+            <span class="fw-medium">Печать отчетов</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="row g-4">
+
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100 animate__animated animate__fadeInLeft">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Требуют внимания</h5>
+          <span class="badge bg-warning">Важно</span>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-warning d-flex align-items-center mb-3">
+            <i class="bi bi-calendar-x display-4 me-3"></i>
+            <div class="flex-grow-1">
+              <strong>Абонементы скоро истекают</strong>
+              <p class="mb-0 small text-muted">Абонементы, истекающие в течение 7 дней</p>
+              <div class="mt-2 d-flex align-items-center">
+                <span class="badge bg-warning fs-5 me-3 px-3 py-2" th:text="${expiringSoon != null ? expiringSoon : 0}">0</span>
+                <a th:href="@{/ui/clients/expiring}" class="btn btn-warning btn-sm">
+                  <i class="bi bi-list me-1"></i> Показать список
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-danger d-flex align-items-center mb-3">
+            <i class="bi bi-exclamation-circle display-4 me-3"></i>
+            <div class="flex-grow-1">
+              <strong>Абонементы истекли</strong>
+              <p class="mb-0 small text-muted">Требуют продления</p>
+              <div class="mt-2 d-flex align-items-center">
+                <span class="badge bg-danger fs-5 me-3 px-3 py-2" th:text="${expiredMemberships != null ? expiredMemberships : 0}">0</span>
+                <a th:href="@{/ui/clients/expired}" class="btn btn-danger btn-sm">
+                  <i class="bi bi-list me-1"></i> Показать список
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-info d-flex align-items-center">
+            <i class="bi bi-balloon display-4 me-3"></i>
+            <div class="flex-grow-1">
+              <strong>Дни рождения клиентов</strong>
+              <p class="mb-0 small text-muted">Сегодня празднуют</p>
+              <div class="mt-2 d-flex align-items-center">
+                <span class="badge bg-info fs-5 me-3 px-3 py-2" th:text="${birthdaysToday != null ? birthdaysToday : 0}">0</span>
+                <a th:href="@{/ui/clients/birthday}" class="btn btn-info btn-sm">
+                  <i class="bi bi-gift me-1"></i> Поздравить
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100 animate__animated animate__fadeInRight">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-bar-chart text-primary me-2"></i>Ключевые показатели</h5>
+          <span class="badge bg-primary">Аналитика</span>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-borderless table-hover">
+              <tbody>
+              <tr>
+                <td class="align-middle">
+                  <div class="d-flex align-items-center">
+                    <i class="bi bi-person-check fs-4 text-primary me-3"></i>
+                    <div>
+                      <div class="fw-medium">Клиенты с тренером</div>
+                      <small class="text-muted">Имеют персонального тренера</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-end align-middle">
+                  <span class="badge bg-primary fs-5 px-3 py-2" th:text="${clientsWithTrainer != null ? clientsWithTrainer : 0}">0</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="align-middle">
+                  <div class="d-flex align-items-center">
+                    <i class="bi bi-person-x fs-4 text-secondary me-3"></i>
+                    <div>
+                      <div class="fw-medium">Клиенты без тренера</div>
+                      <small class="text-muted">Требуют прикрепления к тренеру</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-end align-middle">
+                  <span class="badge bg-secondary fs-5 px-3 py-2" th:text="${clientsWithoutTrainer != null ? clientsWithoutTrainer : 0}">0</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="align-middle">
+                  <div class="d-flex align-items-center">
+                    <i class="bi bi-door-open fs-4 text-success me-3"></i>
+                    <div>
+                      <div class="fw-medium">Всего посещений</div>
+                      <small class="text-muted">Общее количество визитов</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-end align-middle">
+                  <span class="badge bg-success fs-5 px-3 py-2" th:text="${totalVisits != null ? totalVisits : 0}">0</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="align-middle">
+                  <div class="d-flex align-items-center">
+                    <i class="bi bi-calculator fs-4 text-info me-3"></i>
+                    <div>
+                      <div class="fw-medium">Средний возраст</div>
+                      <small class="text-muted">Средний возраст клиентов</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-end align-middle">
+                    <span class="badge bg-info fs-5 px-3 py-2"
+                          th:if="${averageAge != null and averageAge > 0}"
+                          th:text="${#numbers.formatDecimal(averageAge, 1, 1) + ' лет'}">0 лет</span>
+                  <span class="badge bg-secondary fs-5 px-3 py-2"
+                        th:unless="${averageAge != null and averageAge > 0}">Нет данных</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="align-middle">
+                  <div class="d-flex align-items-center">
+                    <i class="bi bi-star fs-4 text-warning me-3"></i>
+                    <div>
+                      <div class="fw-medium">Баллы лояльности</div>
+                      <small class="text-muted">Общее количество бонусных баллов</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-end align-middle">
+                  <span class="badge bg-warning fs-5 px-3 py-2" th:text="${totalLoyaltyPoints != null ? totalLoyaltyPoints : 0}">0</span>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <hr class="my-4">
+
+          <h6 class="mb-3">
+            <i class="bi bi-pie-chart me-2 text-primary"></i>
+            Распределение клиентов
+          </h6>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <small class="fw-medium">Клиенты с тренером</small>
+              <small class="text-muted">
+                <span th:text="${clientsWithTrainer != null ? clientsWithTrainer : 0}">0</span>
+                <span th:if="${totalClients > 0}">
+                  (<span th:text="${#numbers.formatDecimal(clientsWithTrainer * 100 / totalClients, 1, 1)}">0</span>%)
+                </span>
+              </small>
+            </div>
+            <div class="progress" style="height: 12px;">
+              <div class="progress-bar bg-primary" role="progressbar"
+                   th:if="${totalClients > 0}"
+                   th:style="'width: ' + ${clientsWithTrainer * 100 / totalClients} + '%;'"
+                   th:attr="aria-valuenow=${clientsWithTrainer}"
+                   aria-valuemin="0"
+                   th:aria-valuemax="${totalClients}">
+              </div>
+              <div class="progress-bar bg-primary" role="progressbar"
+                   th:unless="${totalClients > 0}"
+                   style="width: 0%;"
+                   aria-valuenow="0"
+                   aria-valuemin="0"
+                   aria-valuemax="100">
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="d-flex justify-content-between mb-1">
+              <small class="fw-medium">Клиенты без тренера</small>
+              <small class="text-muted">
+                <span th:text="${clientsWithoutTrainer != null ? clientsWithoutTrainer : 0}">0</span>
+                <span th:if="${totalClients > 0}">
+                  (<span th:text="${#numbers.formatDecimal(clientsWithoutTrainer * 100 / totalClients, 1, 1)}">0</span>%)
+                </span>
+              </small>
+            </div>
+            <div class="progress" style="height: 12px;">
+              <div class="progress-bar bg-secondary" role="progressbar"
+                   th:if="${totalClients > 0}"
+                   th:style="'width: ' + ${clientsWithoutTrainer * 100 / totalClients} + '%;'"
+                   th:attr="aria-valuenow=${clientsWithoutTrainer}"
+                   aria-valuemin="0"
+                   th:aria-valuemax="${totalClients}">
+              </div>
+              <div class="progress-bar bg-secondary" role="progressbar"
+                   th:unless="${totalClients > 0}"
+                   style="width: 0%;"
+                   aria-valuenow="0"
+                   aria-valuemin="0"
+                   aria-valuemax="100">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<footer class="bg-dark text-white mt-5 py-4">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <h5 class="fw-bold mb-2">
+          <i class="bi bi-speedometer2 me-2"></i>SkillFitBox
+        </h5>
+        <p class="mb-0 text-light">Профессиональная система управления фитнес-центром</p>
+      </div>
+      <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <p class="mb-1 text-light">
+          © <span th:text="${currentYear != null ? currentYear : '2026'}">2026</span> SkillFitBox. Все права защищены.
+        </p>
+        <p class="small mb-0 text-light">
+          <i class="bi bi-calendar me-1"></i>
+          <span th:text="${formattedDateTime}">01.01.2024 00:00</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+      var alerts = document.querySelectorAll('.alert:not(.alert-permanent)');
+      alerts.forEach(function(alert) {
+        var bsAlert = new bootstrap.Alert(alert);
+        bsAlert.close();
+      });
+    }, 5000);
+
+
+    document.querySelectorAll('.stat-card').forEach(function(card, index) {
+      card.style.animationDelay = (index * 0.1) + 's';
+    });
+  });
+</script>
+</body>
+</html>

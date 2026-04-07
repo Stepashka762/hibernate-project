@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${trainer.id != null} ? 'Редактировать тренера' : 'Добавить тренера'">Форма тренера</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">🏋️ SkillFitBox</a>
+        <a href="/ui/trainers" class="btn btn-light">Назад к тренерам</a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h1 th:text="${trainer.id != null} ? 'Редактировать тренера' : 'Добавить нового тренера'">Форма тренера</h1>
+
+    <form th:action="${trainer.id != null} ? @{/ui/trainers/update/{id}(id=${trainer.id})} : @{/ui/trainers}"
+          th:object="${trainer}" method="post">
+
+
+        <input type="hidden" th:field="*{id}" />
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label for="surname" class="form-label">Фамилия *</label>
+                <input type="text" class="form-control" id="surname"
+                       th:field="*{surname}" required maxlength="100">
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label for="name" class="form-label">Имя *</label>
+                <input type="text" class="form-control" id="name"
+                       th:field="*{name}" required maxlength="100">
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label for="patronymic" class="form-label">Отчество</label>
+                <input type="text" class="form-control" id="patronymic"
+                       th:field="*{patronymic}" maxlength="100">
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="phone" class="form-label">Телефон *</label>
+            <input type="tel" class="form-control" id="phone"
+                   th:field="*{phone}" required maxlength="20">
+            <div class="form-text">Формат: +79161234567</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="status" class="form-label">Статус</label>
+            <select class="form-select" id="status" th:field="*{status}">
+                <option value="WORKING">Работает</option>
+                <option value="VACATION">В отпуске</option>
+                <option value="FIRED">Уволен</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <button type="submit" class="btn btn-primary">
+                <span th:text="${trainer.id != null} ? 'Сохранить' : 'Создать'">Сохранить</span>
+            </button>
+            <a href="/ui/trainers" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

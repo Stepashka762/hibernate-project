@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="scripts">
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script th:src="@{/js/app.js}"></script>
+
+
+  <script th:inline="javascript">
+    /*<![CDATA[*/
+    $(document).ready(function() {
+
+        $('.datatable').DataTable({
+            language: {
+                url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/ru.json'
+            },
+            pageLength: 25,
+            responsive: true,
+            order: [[0, 'desc']]
+        });
+
+
+        $('[data-bs-toggle="tooltip"]').tooltip();
+
+
+        setTimeout(function() {
+            $('.alert:not(.alert-permanent)').alert('close');
+        }, 5000);
+
+
+        $('.confirm-delete').on('click', function(e) {
+            e.preventDefault();
+            const message = $(this).data('confirm') || 'Вы уверены?';
+            const url = $(this).attr('href');
+
+            if (confirm(message)) {
+                window.location.href = url;
+            }
+        });
+
+
+        const token = $("meta[name='_csrf']").attr("content");
+        const header = $("meta[name='_csrf_header']").attr("content");
+
+        if (token && header) {
+            $(document).ajaxSend(function(e, xhr, options) {
+                xhr.setRequestHeader(header, token);
+            });
+        }
+    });
+    /*]]>*/
+  </script>
+</div>
+
+<div th:fragment="page-styles">
+
+  <style th:if="${page == 'clients'}">
+    .client-card {
+        transition: transform 0.2s;
+    }
+    .client-card:hover {
+        transform: translateY(-5px);
+    }
+  </style>
+
+  <style th:if="${page == 'trainers'}">
+    .trainer-status {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 5px;
+    }
+    .status-WORKING { background-color: #28a745; }
+    .status-VACATION { background-color: #ffc107; }
+    .status-FIRED { background-color: #dc3545; }
+  </style>
+</div>
+
+<div th:fragment="page-actions">
+
+  <div class="btn-group" th:if="${page == 'clients'}">
+    <a th:href="@{/ui/clients/new}" class="btn btn-primary">
+      <i class="bi bi-person-plus"></i> Добавить клиента
+    </a>
+    <a th:href="@{/api/clients}" class="btn btn-outline-secondary" target="_blank">
+      <i class="bi bi-code-slash"></i> API
+    </a>
+  </div>
+
+  <div class="btn-group" th:if="${page == 'trainers'}">
+    <a th:href="@{/ui/trainers/new}" class="btn btn-success">
+      <i class="bi bi-person-plus"></i> Добавить тренера
+    </a>
+    <a th:href="@{/api/trainers}" class="btn btn-outline-secondary" target="_blank">
+      <i class="bi bi-code-slash"></i> API
+    </a>
+  </div>
+</div>

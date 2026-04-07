@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Клиент: [[${client?.fullName ?: 'Неизвестный клиент'}]]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        .info-card {
+            border-left: 4px solid #0d6efd;
+        }
+        .trainer-card {
+            border-left: 4px solid #20c997;
+        }
+        .actions-card {
+            border-left: 4px solid #dc3545;
+        }
+        .notes-card {
+            border-left: 4px solid #6c757d;
+        }
+        .membership-expired {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+        .membership-expiring {
+            background-color: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+        }
+        .trainer-badge {
+            background-color: #20c997;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+        }
+        .no-trainer-badge {
+            background-color: #dc3545;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">🏋️ SkillFitBox</a>
+        <div class="navbar-nav">
+            <a class="nav-link active" th:href="@{/ui/clients}">Клиенты</a>
+            <a class="nav-link" th:href="@{/ui/trainers}">Тренеры</a>
+            <a class="nav-link" th:href="@{/ui/services}">Услуги</a>
+            <a class="nav-link" th:href="@{/ui/lockers}">Шкафчики</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+
+    <div th:if="${client == null}">
+        <div class="alert alert-warning">
+            <h4 class="alert-heading"><i class="bi bi-person-x"></i> Клиент не найден</h4>
+            <p>Запрошенный клиент не существует или был удален.</p>
+            <hr>
+            <a th:href="@{/ui/clients}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> Вернуться к списку клиентов
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${client != null}">
+
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/ui/clients}">Клиенты</a></li>
+                <li class="breadcrumb-item active" aria-current="page">[[${client.fullName}]]</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="bi bi-person-badge text-primary"></i>
+                Клиент: <span th:text="${client.fullName ?: 'Без имени'}"></span>
+                <small class="text-muted fs-6">ID: [[${client.id}]]</small>
+
+                <span th:if="${client.trainer != null}" class="trainer-badge ms-2">
+                    <i class="bi bi-person-badge"></i> Есть тренер
+                </span>
+                <span th:if="${client.trainer == null}" class="no-trainer-badge ms-2">
+                    <i class="bi bi-person-x"></i> Без тренера
+                </span>
+            </h1>
+            <div>
+                <a th:href="@{/ui/clients/edit/{id}(id=${client.id})}" class="btn btn-warning me-2">
+                    <i class="bi bi-pencil-square"></i> Редактировать
+                </a>
+                <a th:href="@{/ui/clients}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад к списку
+                </a>
+            </div>
+        </div>
+
+
+        <div th:if="${membershipExpired}" class="alert alert-warning membership-expired">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+                <div>
+                    <h5 class="alert-heading mb-1">Абонемент истек!</h5>
+                    <p class="mb-0">Срок действия абонемента клиента истек. Рекомендуется продлить абонемент.</p>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${membershipExpiringSoon}" class="alert alert-info membership-expiring">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-clock-history fs-4 me-3"></i>
+                <div>
+                    <h5 class="alert-heading mb-1">Абонемент скоро истекает</h5>
+                    <p class="mb-0">
+                        Абонемент истекает через <strong th:text="${daysUntilEnd}"></strong>
+                        [[${daysText}]]. Рекомендуется напомнить клиенту о продлении.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+
+            <div class="col-lg-8">
+
+                <div class="card mb-4 info-card">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-info-circle"></i> Основная информация</h5>
+                        <span th:class="${client.active != null and client.active} ? 'badge bg-success' : 'badge bg-danger'">
+                            [[${client.active != null and client.active} ? 'АКТИВЕН' : 'НЕАКТИВЕН']]
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th width="40%">Фамилия:</th>
+                                        <td>[[${client.surname ?: 'Не указана'}]]</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Имя:</th>
+                                        <td>[[${client.name ?: 'Не указано'}]]</td>
+                                    </tr>
+                                    <tr th:if="${client.patronymic != null and !client.patronymic.isEmpty()}">
+                                        <th>Отчество:</th>
+                                        <td>[[${client.patronymic}]]</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Телефон:</th>
+                                        <td>
+                                            <i class="bi bi-telephone text-primary me-2"></i>
+                                            <a th:href="'tel:' + ${client.phone}" class="text-decoration-none">
+                                                [[${client.formattedPhone ?: client.phone ?: 'Не указан'}]]
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${client.email != null and !client.email.isEmpty()}">
+                                        <th>Email:</th>
+                                        <td>
+                                            <i class="bi bi-envelope text-primary me-2"></i>
+                                            <a th:href="'mailto:' + ${client.email}" class="text-decoration-none">
+                                                [[${client.email}]]
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${client.address != null and !client.address.isEmpty()}">
+                                        <th>Адрес:</th>
+                                        <td>
+                                            <i class="bi bi-geo-alt text-primary me-2"></i>
+                                            [[${client.address}]]
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr th:if="${client.birthday != null}">
+                                        <th width="40%">Дата рождения:</th>
+                                        <td>
+                                            <i class="bi bi-calendar-event text-primary me-2"></i>
+                                            <span th:text="${#temporals.format(client.birthday, 'dd.MM.yyyy')}"></span>
+                                            <small class="text-muted ms-2">
+                                                <span th:if="${client.age != null}">
+                                                    ([[${client.ageText}]])
+                                                </span>
+                                                <span th:if="${client.age == null}">
+                                                    (возраст неизвестен)
+                                                </span>
+                                            </small>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${client.registrationDate != null}">
+                                        <th>Дата регистрации:</th>
+                                        <td>
+                                            <i class="bi bi-calendar-check text-primary me-2"></i>
+                                            <span th:text="${#temporals.format(client.registrationDate, 'dd.MM.yyyy')}"></span>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${client.source != null}">
+                                        <th>Источник:</th>
+                                        <td>
+                                            <i class="bi bi-megaphone text-primary me-2"></i>
+                                            <span th:text="${client.source.displayName}"></span>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${client.membershipType != null}">
+                                        <th>Тип абонемента:</th>
+                                        <td>
+                                            <i class="bi bi-credit-card text-primary me-2"></i>
+                                            <span th:text="${client.membershipType.displayName}"></span>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${client.membershipEndDate != null}">
+                                        <th>Окончание абонемента:</th>
+                                        <td>
+                                            <i class="bi bi-calendar-x text-primary me-2"></i>
+                                            <span th:text="${#temporals.format(client.membershipEndDate, 'dd.MM.yyyy')}"></span>
+                                            <span th:if="${daysUntilEnd != null}" class="ms-2">
+                                                <small th:class="${daysUntilEnd <= 7} ? 'text-danger fw-bold' : 'text-muted'">
+                                                    (через [[${daysUntilEnd}]] [[${daysText}]])
+                                                </small>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+
+                        <div th:if="${client.totalVisits != null or client.loyaltyPoints != null}"
+                             class="mt-4 pt-3 border-top">
+                            <h6><i class="bi bi-bar-chart"></i> Статистика посещений</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-door-open fs-5 text-success me-3"></i>
+                                        <div>
+                                            <div class="fw-bold fs-4">[[${client.totalVisits != null ? client.totalVisits : 0}]]</div>
+                                            <small class="text-muted">Всего посещений</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-star fs-5 text-warning me-3"></i>
+                                        <div>
+                                            <div class="fw-bold fs-4">[[${client.loyaltyPoints != null ? client.loyaltyPoints : 0}]]</div>
+                                            <small class="text-muted">Баллов лояльности</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="card mb-4 trainer-card">
+                    <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-person-badge"></i> Тренер</h5>
+                        <span th:if="${client.trainer == null}" class="badge bg-warning">Не назначен</span>
+                        <span th:if="${client.trainer != null}" class="badge bg-success">Назначен</span>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${client.trainer != null}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="bg-info rounded-circle p-2 me-3">
+                                            <i class="bi bi-person-fill text-white fs-4"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="mb-1">[[${client.trainer.fullName}]]</h4>
+                                            <div class="text-muted">
+                                                <i class="bi bi-telephone me-1"></i>
+                                                <span th:text="${client.trainer.formattedPhone ?: client.trainer.phone}"></span>
+                                                <span th:if="${client.trainer.email != null}" class="ms-3">
+                                                    <i class="bi bi-envelope me-1"></i>
+                                                    [[${client.trainer.email}]]
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-2">
+                                                <strong>Специализация:</strong>
+                                                <span th:if="${client.trainer.specialization != null and !client.trainer.specialization.isEmpty()}"
+                                                      class="badge bg-primary ms-2">
+                                                    [[${client.trainer.specialization}]]
+                                                </span>
+                                                <span th:if="${client.trainer.specialization == null or client.trainer.specialization.isEmpty()}"
+                                                      class="text-muted ms-2">
+                                                    Не указана
+                                                </span>
+                                            </div>
+                                            <div class="mb-2">
+                                                <strong>Статус:</strong>
+                                                <span th:switch="${client.trainer.status}" class="ms-2">
+                                                    <span th:case="'WORKING'" class="badge bg-success">Работает</span>
+                                                    <span th:case="'VACATION'" class="badge bg-warning">В отпуске</span>
+                                                    <span th:case="'SICK_LEAVE'" class="badge bg-info">На больничном</span>
+                                                    <span th:case="'FIRED'" class="badge bg-danger">Уволен</span>
+                                                    <span th:case="'TRIAL'" class="badge bg-secondary">Испытательный срок</span>
+                                                    <span th:case="*" class="badge bg-dark">Не указан</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div th:if="${client.trainer.experienceYears != null}" class="mb-2">
+                                                <strong>Опыт работы:</strong>
+                                                <span class="ms-2">
+                                                    [[${client.trainer.experienceYears != null ? client.trainer.experienceYears + ' лет' : '0 лет'}]]
+                                                </span>
+                                            </div>
+                                            <div th:if="${client.trainer.hourlyRate != null}" class="mb-2">
+                                                <strong>Ставка:</strong>
+                                                <span class="ms-2">
+                                                    [[${#numbers.formatDecimal(client.trainer.hourlyRate, 0, 'COMMA', 2, 'POINT')}]] ₽/час
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex-shrink-0 ms-3">
+                                    <a th:href="@{/ui/trainers/{id}(id=${client.trainer.id})}"
+                                       class="btn btn-outline-info btn-sm mb-2">
+                                        <i class="bi bi-eye"></i> Профиль тренера
+                                    </a>
+                                    <a th:href="@{/ui/clients/{id}/assign-trainer(id=${client.id})}"
+                                       class="btn btn-outline-warning btn-sm d-block">
+                                        <i class="bi bi-arrow-repeat"></i> Сменить тренера
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${client.trainer == null}" class="text-center py-4">
+                            <div class="mb-4">
+                                <i class="bi bi-person-x fs-1 text-muted"></i>
+                                <h5 class="text-muted mt-3">Тренер не назначен</h5>
+                                <p class="text-muted mb-4">У клиента нет персонального тренера</p>
+                            </div>
+                            <a th:href="@{/ui/clients/{id}/assign-trainer(id=${client.id})}"
+                               class="btn btn-primary btn-lg">
+                                <i class="bi bi-person-plus"></i> Назначить тренера
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div th:if="${client.description != null and !client.description.isEmpty()}" class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> Дополнительная информация</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0" style="white-space: pre-wrap;">[[${client.description}]]</p>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col-lg-4">
+
+                <div class="card mb-4 actions-card">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Быстрые действия</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+
+                            <a th:href="@{/ui/clients/edit/{id}(id=${client.id})}" class="btn btn-warning">
+                                <i class="bi bi-pencil-square"></i> Редактировать профиль
+                            </a>
+
+
+                            <div th:if="${client.trainer != null}" class="btn-group" role="group">
+                                <a th:href="@{/ui/clients/{id}/assign-trainer(id=${client.id})}"
+                                   class="btn btn-outline-info">
+                                    <i class="bi bi-arrow-repeat"></i> Сменить тренера
+                                </a>
+                                <form th:action="@{/ui/clients/{id}/remove-trainer(id=${client.id})}"
+                                      method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger"
+                                            onclick="return confirm('Отвязать тренера [[${client.trainer.fullName}]] от клиента?')">
+                                        <i class="bi bi-person-dash"></i> Отвязать
+                                    </button>
+                                </form>
+                            </div>
+                            <div th:if="${client.trainer == null}">
+                                <a th:href="@{/ui/clients/{id}/assign-trainer(id=${client.id})}"
+                                   class="btn btn-primary">
+                                    <i class="bi bi-person-plus"></i> Назначить тренера
+                                </a>
+                            </div>
+
+
+                            <div class="btn-group w-100" role="group">
+                                <form th:if="${client.active != null and client.active}"
+                                      th:action="@{/ui/clients/{id}/deactivate(id=${client.id})}"
+                                      method="post" class="w-50">
+                                    <button type="submit" class="btn btn-outline-warning w-100"
+                                            onclick="return confirm('Деактивировать клиента? Клиент не сможет посещать зал.')">
+                                        <i class="bi bi-person-x"></i> Деактивировать
+                                    </button>
+                                </form>
+                                <form th:if="${client.active != null and !client.active}"
+                                      th:action="@{/ui/clients/{id}/activate(id=${client.id})}"
+                                      method="post" class="w-50">
+                                    <button type="submit" class="btn btn-outline-success w-100"
+                                            onclick="return confirm('Активировать клиента?')">
+                                        <i class="bi bi-person-check"></i> Активировать
+                                    </button>
+                                </form>
+                            </div>
+
+
+                            <form th:action="@{/ui/clients/{id}/add-visit(id=${client.id})}"
+                                  method="post" class="d-grid">
+                                <div class="input-group">
+                                    <button type="submit" class="btn btn-outline-success"
+                                            onclick="return confirm('Добавить посещение клиенту [[${client.fullName}]]?')">
+                                        <i class="bi bi-plus-circle"></i> Добавить посещение
+                                    </button>
+                                    <input type="text" name="notes" class="form-control"
+                                           placeholder="Заметка к посещению...">
+                                </div>
+                            </form>
+
+
+                            <form th:action="@{/ui/clients/delete/{id}(id=${client.id})}"
+                                  method="post" class="d-grid">
+                                <button type="submit" class="btn btn-danger"
+                                        onclick="return confirm('ВНИМАНИЕ! Вы уверены, что хотите удалить клиента [[${client.fullName}]]? Это действие нельзя отменить.')">
+                                    <i class="bi bi-trash"></i> Удалить клиента
+                                </button>
+                            </form>
+                        </div>
+
+
+                        <div class="mt-4 pt-3 border-top">
+                            <h6 class="mb-3"><i class="bi bi-three-dots"></i> Дополнительно</h6>
+                            <div class="d-grid gap-2">
+                                <a th:href="@{/ui/clients/by-trainer/{id}(id=${client.trainer?.id})}"
+                                   th:if="${client.trainer != null}"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-people"></i> Все клиенты тренера
+                                </a>
+                                <a th:href="@{/ui/clients/without-trainer}"
+                                   th:if="${client.trainer == null}"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-people"></i> Клиенты без тренера
+                                </a>
+                                <button class="btn btn-outline-secondary btn-sm" onclick="printPage()">
+                                    <i class="bi bi-printer"></i> Распечатать профиль
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div th:if="${client.notes != null and !client.notes.isEmpty()}" class="card notes-card mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="bi bi-sticky"></i> Заметки</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-light border-0 mb-0" style="white-space: pre-wrap;">
+                            [[${client.notes}]]
+                        </div>
+                    </div>
+                </div>
+
+
+                <div th:if="${services != null and !services.isEmpty()}" class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="bi bi-list-check"></i> Услуги</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap gap-2">
+                            <span th:each="service : ${services}"
+                                  class="badge bg-success">
+                                [[${service.name}]]
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div th:if="${locker != null}" class="card mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="bi bi-box"></i> Шкафчик</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-box-seam fs-3 me-3"></i>
+                            <div>
+                                <h6 class="mb-1">Шкафчик №[[${locker.number}]]</h6>
+                                <small class="text-muted">
+                                    Размер: [[${locker.size}]]<br>
+                                    Стоимость: [[${#numbers.formatDecimal(locker.monthlyCost, 0, 'COMMA', 2, 'POINT')}]] ₽/мес
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="bi bi-clock-history"></i> Системная информация</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="small text-muted">
+                            <div class="mb-1">
+                                <i class="bi bi-plus-circle"></i> Создан:
+                                <span th:if="${client.createdAt != null}">
+                                    [[${#temporals.format(client.createdAt, 'dd.MM.yyyy HH:mm')}]]
+                                </span>
+                                <span th:if="${client.createdAt == null}">Неизвестно</span>
+                            </div>
+                            <div>
+                                <i class="bi bi-arrow-clockwise"></i> Обновлен:
+                                <span th:if="${client.updatedAt != null}">
+                                    [[${#temporals.format(client.updatedAt, 'dd.MM.yyyy HH:mm')}]]
+                                </span>
+                                <span th:if="${client.updatedAt == null}">Неизвестно</span>
+                            </div>
+                            <div th:if="${client.lastVisitDate != null}">
+                                <i class="bi bi-door-open"></i> Последнее посещение:
+                                [[${#temporals.format(client.lastVisitDate, 'dd.MM.yyyy')}]]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-white py-3 mt-5">
+    <div class="container text-center">
+        <p class="mb-0">© 2026 SkillFitBox. Все права защищены.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+    setTimeout(function() {
+        var alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            var bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+
+
+    function printPage() {
+        window.print();
+    }
+
+
+    document.querySelectorAll('form[action*="remove-trainer"] button').forEach(function(button) {
+        button.addEventListener('click', function(e) {
+            if (!confirm('Вы уверены, что хотите отвязать тренера от клиента?')) {
+                e.preventDefault();
+            }
+        });
+    });
+
+
+    document.querySelectorAll('form[action*="delete"] button').forEach(function(button) {
+        button.addEventListener('click', function(e) {
+            if (!confirm('ВНИМАНИЕ! Это действие удалит клиента без возможности восстановления. Продолжить?')) {
+                e.preventDefault();
+            }
+        });
+    });
+
+
+    document.querySelectorAll('form[action*="deactivate"] button').forEach(function(button) {
+        button.addEventListener('click', function(e) {
+            if (!confirm('Деактивировать клиента? Клиент не сможет посещать зал.')) {
+                e.preventDefault();
+            }
+        });
+    });
+
+
+    document.querySelectorAll('form[action*="activate"] button').forEach(function(button) {
+        button.addEventListener('click', function(e) {
+            if (!confirm('Активировать клиента?')) {
+                e.preventDefault();
+            }
+        });
+    });
+
+
+    document.querySelectorAll('.btn').forEach(function(btn) {
+        btn.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.transition = 'transform 0.2s';
+        });
+        btn.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+</script>
+</body>
+</html>

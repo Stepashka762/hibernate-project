@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="footer">
+  <footer class="footer mt-auto py-3 bg-dark text-white">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6">
+          <h5>SkillFitBox</h5>
+          <p>Система управления фитнес-центром</p>
+          <p class="small text-muted">
+            <i class="bi bi-geo-alt"></i> г. Москва, ул. Фитнесная, 123<br>
+            <i class="bi bi-phone"></i> +7 (495) 123-45-67<br>
+            <i class="bi bi-envelope"></i> info@skillfitbox.ru
+          </p>
+        </div>
+        <div class="col-md-6 text-end">
+          <p>
+            <i class="bi bi-clock"></i>
+            <span id="current-time"></span><br>
+            <i class="bi bi-calendar"></i>
+            <span id="current-date"></span>
+          </p>
+          <div class="social-links mt-3">
+            <a href="/api/clients" class="text-white me-3" target="_blank">
+              <i class="bi bi-code-slash"></i> API
+            </a>
+            <a href="/swagger-ui/index.html" class="text-white me-3" target="_blank">
+              <i class="bi bi-file-text"></i> Документация
+            </a>
+            <a href="https://github.com" class="text-white" target="_blank">
+              <i class="bi bi-github"></i> GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+      <hr class="bg-light">
+      <div class="text-center">
+        <p class="mb-0 small">
+          © 2026 SkillFitBox. Все права защищены.
+          <span class="ms-3">Версия 1.0.0</span>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+
+    function updateFooterTime() {
+        const now = new Date();
+        document.getElementById('current-time').textContent =
+            now.toLocaleTimeString('ru-RU');
+        document.getElementById('current-date').textContent =
+            now.toLocaleDateString('ru-RU');
+    }
+    setInterval(updateFooterTime, 1000);
+    updateFooterTime();
+  </script>
+</div>

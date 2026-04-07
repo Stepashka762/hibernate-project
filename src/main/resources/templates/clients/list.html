@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Список клиентов - SkillFitBox</title>
+
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+  <style>
+    @media (max-width: 768px) {
+        .table {
+            font-size: 0.9rem;
+        }
+        .btn-group-sm .btn {
+            padding: 0.25rem 0.5rem;
+        }
+        h1 {
+            font-size: 1.5rem;
+        }
+        .card-header h5 {
+            font-size: 1rem;
+        }
+        .table-responsive {
+            overflow-x: auto;
+        }
+    }
+
+    .client-row {
+        transition: background-color 0.2s ease;
+    }
+
+    .client-row:hover {
+        background-color: #f8f9fa !important;
+    }
+
+    .client-row.active-client {
+        background-color: #e8f4ff !important;
+    }
+
+    .client-row.inactive-client {
+        background-color: #f8d7da !important;
+        opacity: 0.7;
+    }
+
+    .client-row.membership-expired {
+        border-left: 4px solid #dc3545;
+    }
+
+    .client-row.membership-expiring {
+        border-left: 4px solid #ffc107;
+    }
+
+    .sortable {
+        cursor: pointer;
+        user-select: none;
+        position: relative;
+        padding-right: 25px !important;
+    }
+
+    .sortable:hover {
+        background-color: #e9ecef;
+    }
+
+    .sort-icon {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.8em;
+        opacity: 0.5;
+    }
+
+    .sort-icon.active {
+        opacity: 1;
+        color: #0d6efd;
+    }
+
+    .avatar-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: #0d6efd;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2em;
+        margin-right: 10px;
+    }
+
+    .client-info {
+        display: flex;
+        align-items: center;
+    }
+
+    .client-details {
+        flex-grow: 1;
+    }
+
+    .membership-badge {
+        font-size: 0.75em;
+        padding: 0.2em 0.6em;
+    }
+
+    .action-buttons {
+        white-space: nowrap;
+    }
+
+    .filter-badge {
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .filter-badge:hover {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+
+
+    .urgent-icon {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.6; }
+        100% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+  <div class="container">
+    <a class="navbar-brand" th:href="@{/}">
+      <i class="bi bi-box-seam"></i> SkillFitBox
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link active" th:href="@{/ui/clients}">
+            <i class="bi bi-people"></i> Клиенты
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/ui/trainers}">
+            <i class="bi bi-person-badge"></i> Тренеры
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/ui/services}">
+            <i class="bi bi-list-check"></i> Услуги
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/ui/lockers}">
+            <i class="bi bi-door-closed"></i> Шкафчики
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+      <i class="bi bi-people"></i> Список клиентов
+    </h1>
+    <a th:href="@{/ui/clients/new}" class="btn btn-primary">
+      <i class="bi bi-person-plus"></i> Добавить клиента
+    </a>
+  </div>
+
+
+  <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+    <span th:text="${successMessage}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+    <span th:text="${errorMessage}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card text-white bg-primary">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-person-check"></i> Активные</h5>
+          <p class="card-text display-6" th:text="${activeClients}">0</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-success">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-calendar-check"></i> С абонементом</h5>
+          <p class="card-text display-6" th:text="${withMembershipCount}">0</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-warning">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-clock"></i> Истекают</h5>
+          <p class="card-text display-6" th:text="${expiringSoonCount}">0</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-danger">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-exclamation-triangle"></i> Просрочены</h5>
+          <p class="card-text display-6" th:text="${expiredCount}">0</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <form th:action="@{/ui/clients}" method="get" class="row g-3">
+        <div class="col-md-6">
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="text" class="form-control"
+                   name="search"
+                   th:value="${param.search}"
+                   placeholder="Поиск по имени, фамилии, телефону или email...">
+            <button type="button" class="btn btn-outline-secondary" onclick="clearSearch()">
+              <i class="bi bi-x-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" name="active" onchange="this.form.submit()">
+            <option value="">Все статусы</option>
+            <option value="true" th:selected="${param.active == 'true'}">Активные</option>
+            <option value="false" th:selected="${param.active == 'false'}">Неактивные</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" name="membershipType" onchange="this.form.submit()">
+            <option value="">Все типы абонементов</option>
+            <option th:each="type : ${membershipTypes}"
+                    th:value="${type}"
+                    th:text="${type.displayName}"
+                    th:selected="${param.membershipType == type.name()}">
+            </option>
+          </select>
+        </div>
+      </form>
+
+
+      <div class="mt-3 d-flex flex-wrap gap-2">
+        <span class="text-muted">Быстрые фильтры:</span>
+        <a th:href="@{/ui/clients(active='true')}" class="badge bg-primary filter-badge">
+          <i class="bi bi-person-check"></i> Активные
+        </a>
+        <a th:href="@{/ui/clients(active='false')}" class="badge bg-danger filter-badge">
+          <i class="bi bi-person-x"></i> Неактивные
+        </a>
+        <a th:href="@{/ui/clients/expiring-membership}" class="badge bg-warning filter-badge">
+          <i class="bi bi-clock"></i> Истекающие
+        </a>
+        <a th:href="@{/ui/clients/expired-membership}" class="badge bg-danger filter-badge">
+          <i class="bi bi-exclamation-triangle"></i> Просроченные
+        </a>
+        <a th:href="@{/ui/clients}" class="badge bg-success filter-badge">
+          <i class="bi bi-x-circle"></i> Сбросить все
+        </a>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Список клиентов</h5>
+      <div class="text-muted">
+        Показано: <span th:text="${#lists.size(clients)}">0</span> из <span th:text="${totalClients}">0</span>
+      </div>
+    </div>
+
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+          <tr>
+            <th width="50">#</th>
+            <th>Клиент</th>
+            <th>Контакты</th>
+            <th>Абонемент</th>
+            <th>Статус</th>
+            <th>Последнее посещение</th>
+            <th width="120">Действия</th>
+          </tr>
+          </thead>
+          <tbody>
+
+          <tr th:if="${#lists.isEmpty(clients)}">
+            <td colspan="7" class="text-center text-muted py-5">
+              <i class="bi bi-people display-1 text-muted mb-3"></i>
+              <h5>Клиенты не найдены</h5>
+              <p class="mb-3">Добавьте первого клиента или измените параметры поиска</p>
+              <a th:href="@{/ui/clients/new}" class="btn btn-primary">
+                <i class="bi bi-person-plus"></i> Добавить клиента
+              </a>
+            </td>
+          </tr>
+
+
+          <tr th:each="client, stat : ${clients}"
+              th:class="'client-row ' +
+                       (${client.active} ? 'active-client' : 'inactive-client') + ' ' +
+                       (${client.membershipExpired} ? 'membership-expired' : '') + ' ' +
+                       (${client.membershipExpiringSoon} ? 'membership-expiring' : '')">
+
+            <td th:text="${stat.count}"></td>
+
+            <td>
+              <div class="client-info">
+                <div class="avatar-circle" th:text="${client.initials}">
+                  ИФ
+                </div>
+                <div class="client-details">
+                  <strong>
+                    <a th:href="@{/ui/clients/{id}(id=${client.id})}" class="text-decoration-none text-dark">
+                      [[${client.fullName}]]
+                    </a>
+                  </strong>
+                  <div class="text-muted small">
+                    <span th:if="${client.age != null}"
+                          th:text="${client.age} + ' лет'">
+                    </span>
+                    <span th:if="${client.age == null}">Возраст не указан</span>
+                  </div>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <div class="mb-1">
+                <i class="bi bi-telephone text-primary"></i>
+                <span th:text="${client.phone != null ? client.formattedPhone : '-'}"></span>
+              </div>
+              <div class="text-muted small">
+                <i class="bi bi-envelope"></i>
+                <span th:if="${client.email != null and client.email != ''}" th:text="${client.email}"></span>
+                <span th:if="${client.email == null or client.email == ''}" class="text-muted">—</span>
+              </div>
+            </td>
+
+            <td>
+              <div th:if="${client.membershipType != null}">
+                <span class="badge membership-badge bg-primary"
+                      th:text="${client.membershipType.displayName}">
+                </span>
+                <div class="small mt-1">
+                  <span th:if="${client.membershipEndDate != null}">
+                    до <span th:text="${#temporals.format(client.membershipEndDate, 'dd.MM.yyyy')}"></span>
+                    <div th:if="${client.membershipEndDate != null}">
+                      <span th:if="${client.membershipExpired}" class="text-danger">
+                        <i class="bi bi-exclamation-circle"></i> Просрочен
+                      </span>
+                      <span th:if="${client.membershipExpiringSoon}" class="text-warning">
+                        <i class="bi bi-clock"></i> Истекает скоро
+                      </span>
+                    </div>
+                  </span>
+                  <span th:if="${client.membershipEndDate == null}" class="text-muted">
+                    Срок не указан
+                  </span>
+                </div>
+              </div>
+              <div th:if="${client.membershipType == null}" class="text-muted">
+                Нет абонемента
+              </div>
+            </td>
+
+            <td>
+              <span th:if="${client.active}" class="badge bg-success">
+                <i class="bi bi-check-circle"></i> Активен
+              </span>
+              <span th:if="${client.active != null and !client.active}" class="badge bg-danger">
+                <i class="bi bi-x-circle"></i> Неактивен
+              </span>
+
+              <div class="mt-1">
+                <span th:if="${client.trainer != null}" class="badge bg-info">
+                  <i class="bi bi-person-badge"></i> С тренером
+                </span>
+                <span th:if="${client.locker != null}" class="badge bg-dark">
+                  <i class="bi bi-door-closed"></i> Шкафчик
+                </span>
+              </div>
+            </td>
+
+            <td>
+              <div th:if="${client.lastVisitDate != null}">
+                <span th:text="${#temporals.format(client.lastVisitDate, 'dd.MM.yyyy')}"></span>
+                <div class="text-muted small">
+                  Всего: <span th:text="${client.totalVisits != null ? client.totalVisits : 0}"></span> посещ.
+                </div>
+              </div>
+              <div th:if="${client.lastVisitDate == null}" class="text-muted">
+                Не было
+              </div>
+            </td>
+
+            <td class="action-buttons">
+              <div class="btn-group btn-group-sm">
+                <a th:href="@{/ui/clients/{id}(id=${client.id})}"
+                   class="btn btn-outline-info" title="Просмотр">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a th:href="@{/ui/clients/edit/{id}(id=${client.id})}"
+                   class="btn btn-outline-warning" title="Редактировать">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form th:action="@{/ui/clients/{id}/add-visit(id=${client.id})}"
+                      method="post" style="display: inline;">
+                  <button type="submit" class="btn btn-outline-success" title="Добавить посещение"
+                          onclick="return confirm('Добавить посещение для [[${client.fullName}]]?')">
+                    <i class="bi bi-door-open"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <div class="text-muted">
+        Всего клиентов: <span th:text="${totalClients}">0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<footer class="footer mt-5 py-3 bg-light">
+  <div class="container text-center">
+    <span class="text-muted">© 2026 SkillFitBox - Система управления фитнес-центром</span>
+  </div>
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    console.log('Страница списка клиентов загружена');
+
+  });
+
+  function clearSearch() {
+    const form = document.querySelector('form');
+    const searchInput = form.querySelector('input[name="search"]');
+    searchInput.value = '';
+    form.submit();
+  }
+</script>
+</body>
+</html>

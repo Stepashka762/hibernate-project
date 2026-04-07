@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="header">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SkillFitBox - система управления фитнес-центром">
+    <meta name="keywords" content="фитнес, управление, клиенты, тренеры, услуги">
+    <meta name="author" content="SkillFitBox Team">
+
+
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+
+
+    <meta property="og:title" content="SkillFitBox - Fitness Center Management">
+    <meta property="og:description" content="Современная система управления фитнес-центром">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://skillfitbox.ru">
+
+
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+</div>

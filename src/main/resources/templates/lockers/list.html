@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Шкафчики</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    .status-available { background-color: #d4edda; color: #155724; }
+    .status-occupied { background-color: #f8d7da; color: #721c24; }
+    .status-reserved { background-color: #fff3cd; color: #856404; }
+    .status-maintenance { background-color: #d1ecf1; color: #0c5460; }
+    .status-outofservice { background-color: #e2e3e5; color: #383d41; }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/">🏋️ SkillFitBox</a>
+    <div class="navbar-nav">
+      <a class="nav-link" th:href="@{/ui/clients}">Клиенты</a>
+      <a class="nav-link" th:href="@{/ui/trainers}">Тренеры</a>
+      <a class="nav-link" th:href="@{/ui/services}">Услуги</a>
+      <a class="nav-link active" th:href="@{/ui/lockers}">Шкафчики</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+
+  <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle me-2"></i>
+    <span th:text="${successMessage}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <span th:text="${errorMessage}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1><i class="bi bi-box-seam"></i> Шкафчики</h1>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+          <li class="breadcrumb-item active">Шкафчики</li>
+        </ol>
+      </nav>
+    </div>
+    <div>
+      <a th:href="@{/ui/lockers/new}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Добавить шкафчик
+      </a>
+    </div>
+  </div>
+
+
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card text-white bg-success">
+        <div class="card-body text-center">
+          <h5 class="card-title fs-2">[[${availableCount}]]</h5>
+          <p class="card-text">Свободных</p>
+          <a th:href="@{/ui/lockers/available}" class="text-white text-decoration-none">
+            <i class="bi bi-arrow-right-circle"></i> Просмотреть
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-danger">
+        <div class="card-body text-center">
+          <h5 class="card-title fs-2">[[${occupiedCount}]]</h5>
+          <p class="card-text">Занятых</p>
+          <a th:href="@{/ui/lockers/occupied}" class="text-white text-decoration-none">
+            <i class="bi bi-arrow-right-circle"></i> Просмотреть
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-warning">
+        <div class="card-body text-center">
+          <h5 class="card-title fs-2">[[${reservedCount}]]</h5>
+          <p class="card-text">Забронированных</p>
+          <a th:href="@{/ui/lockers/reserved}" class="text-white text-decoration-none">
+            <i class="bi bi-arrow-right-circle"></i> Просмотреть
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-info">
+        <div class="card-body text-center">
+          <h5 class="card-title fs-2">[[${totalCount}]]</h5>
+          <p class="card-text">Всего шкафчиков</p>
+          <a th:href="@{/ui/lockers}" class="text-white text-decoration-none">
+            <i class="bi bi-arrow-right-circle"></i> Весь список
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-8">
+          <form th:action="@{/ui/lockers}" method="get" class="d-flex">
+            <input type="text" name="search" class="form-control me-2"
+                   placeholder="Поиск по номеру или расположению..." th:value="${search}">
+            <button type="submit" class="btn btn-outline-primary">
+              <i class="bi bi-search"></i> Найти
+            </button>
+          </form>
+        </div>
+        <div class="col-md-4">
+          <div class="d-flex justify-content-end">
+            <div class="btn-group">
+              <a th:href="@{/ui/lockers}" class="btn btn-outline-secondary">Все</a>
+              <a th:href="@{/ui/lockers/available}" class="btn btn-outline-success">Свободные</a>
+              <a th:href="@{/ui/lockers/occupied}" class="btn btn-outline-danger">Занятые</a>
+              <a th:href="@{/ui/lockers/reserved}" class="btn btn-outline-warning">Забронированные</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="card">
+    <div class="card-header bg-light">
+      <div class="d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-list"></i> Список шкафчиков</h5>
+        <div class="text-muted">
+          Показано: [[${lockers.size()}]] из [[${totalCount}]]
+        </div>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+          <tr>
+            <th width="50">#</th>
+            <th>Номер</th>
+            <th>Расположение</th>
+            <th>Статус</th>
+            <th>Размер</th>
+            <th>Ключ</th>
+            <th>Арендатор</th>
+            <th>Действия</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="locker, iterStat : ${lockers}">
+            <td class="text-muted">[[${iterStat.count}]]</td>
+            <td>
+              <strong>
+                <a th:href="@{/ui/lockers/{id}(id=${locker.id})}" class="text-decoration-none">
+                  [[${locker.lockerNumber}]]
+                </a>
+              </strong>
+            </td>
+            <td>[[${locker.location}]]</td>
+            <td>
+                <span th:switch="${locker.status}" class="badge">
+                  <span th:case="'AVAILABLE'" class="badge bg-success">[[${locker.status.displayName}]]</span>
+                  <span th:case="'OCCUPIED'" class="badge bg-danger">[[${locker.status.displayName}]]</span>
+                  <span th:case="'RESERVED'" class="badge bg-warning">[[${locker.status.displayName}]]</span>
+                  <span th:case="'MAINTENANCE'" class="badge bg-info">[[${locker.status.displayName}]]</span>
+                  <span th:case="'OUT_OF_SERVICE'" class="badge bg-secondary">[[${locker.status.displayName}]]</span>
+                </span>
+            </td>
+            <td>
+              <span th:if="${locker.size != null and !locker.size.isEmpty()}">[[${locker.size}]]</span>
+              <span th:unless="${locker.size != null and !locker.size.isEmpty()}" class="text-muted">-</span>
+            </td>
+            <td>
+                <span th:if="${locker.hasKey}" class="badge bg-success">
+                  <i class="bi bi-key"></i> Есть
+                </span>
+              <span th:unless="${locker.hasKey}" class="badge bg-danger">
+                  <i class="bi bi-key-fill"></i> Нет
+                </span>
+            </td>
+            <td>
+              <div th:if="${locker.client != null}">
+                <a th:href="@{/ui/clients/{id}(id=${locker.client.id})}" class="text-decoration-none">
+                  [[${locker.client.fullName}]]
+                </a>
+                <div class="small text-muted">
+                  <i class="bi bi-calendar"></i>
+                  <span th:if="${locker.rentStartDate != null}">
+                      с [[${#temporals.format(locker.rentStartDate, 'dd.MM.yyyy')}]]
+                    </span>
+                </div>
+              </div>
+              <span th:unless="${locker.client != null}" class="text-muted">
+                  <i class="bi bi-person-x"></i> Нет
+                </span>
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <a th:href="@{/ui/lockers/{id}(id=${locker.id})}"
+                   class="btn btn-outline-info" title="Просмотр">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a th:href="@{/ui/lockers/{id}/edit(id=${locker.id})}"
+                   class="btn btn-outline-warning" title="Редактировать">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form th:action="@{/ui/lockers/{id}/delete(id=${locker.id})}"
+                      method="post" class="d-inline">
+                  <button type="submit" class="btn btn-outline-danger"
+                          onclick="return confirm('Удалить шкафчик [[${locker.lockerNumber}]]?')"
+                          title="Удалить">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+              <div class="mt-1">
+                <small>
+                  <a th:if="${locker.status == 'AVAILABLE' and locker.client == null}"
+                     th:href="@{/ui/lockers/{id}/assign(id=${locker.id})}"
+                     class="btn btn-success btn-xs">
+                    <i class="bi bi-person-plus"></i> Назначить
+                  </a>
+                  <form th:if="${locker.status == 'OCCUPIED' and locker.client != null}"
+                        th:action="@{/ui/lockers/{id}/release(id=${locker.id})}"
+                        method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger btn-xs"
+                            onclick="return confirm('Освободить шкафчик [[${locker.lockerNumber}]]?')">
+                      <i class="bi bi-person-dash"></i> Освободить
+                    </button>
+                  </form>
+                </small>
+              </div>
+            </td>
+          </tr>
+          <tr th:if="${lockers.isEmpty()}">
+            <td colspan="8" class="text-center py-4 text-muted">
+              <i class="bi bi-inbox fs-1"></i>
+              <h5 class="mt-2">Шкафчики не найдены</h5>
+              <p>Добавьте первый шкафчик или измените условия поиска</p>
+              <a th:href="@{/ui/lockers/new}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Добавить шкафчик
+              </a>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer">
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="small text-muted">
+          Обновлено: [[${#dates.format(#dates.createNow(), 'dd.MM.yyyy HH:mm')}]]
+        </div>
+        <div>
+          <a th:href="@{/ui/lockers}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-clockwise"></i> Обновить
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="mt-4">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-body">
+            <h6><i class="bi bi-graph-up"></i> Быстрые действия</h6>
+            <div class="d-grid gap-2">
+              <a th:href="@{/ui/lockers/available}" class="btn btn-outline-success">
+                <i class="bi bi-check-circle"></i> Свободные шкафчики
+              </a>
+              <a th:href="@{/ui/lockers/occupied}" class="btn btn-outline-danger">
+                <i class="bi bi-x-circle"></i> Занятые шкафчики
+              </a>
+              <a th:href="@{/ui/lockers/new}" class="btn btn-outline-primary">
+                <i class="bi bi-plus-circle"></i> Добавить шкафчик
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-body">
+            <h6><i class="bi bi-info-circle"></i> Информация</h6>
+            <ul class="list-unstyled">
+              <li><i class="bi bi-check-circle text-success me-2"></i> Свободные: [[${availableCount}]]</li>
+              <li><i class="bi bi-x-circle text-danger me-2"></i> Занятые: [[${occupiedCount}]]</li>
+              <li><i class="bi bi-clock text-warning me-2"></i> Забронированные: [[${reservedCount}]]</li>
+              <li><i class="bi bi-wrench text-info me-2"></i> На обслуживании: [[${maintenanceCount}]]</li>
+              <li><i class="bi bi-exclamation-triangle text-secondary me-2"></i> Неисправные: [[${outOfServiceCount}]]</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="mt-4 text-center">
+    <a th:href="@{/}" class="btn btn-secondary">
+      <i class="bi bi-house"></i> На главную
+    </a>
+    <a th:href="@{/ui/clients}" class="btn btn-outline-primary ms-2">
+      <i class="bi bi-people"></i> Клиенты
+    </a>
+    <a th:href="@{/ui/trainers}" class="btn btn-outline-primary ms-2">
+      <i class="bi bi-person-badge"></i> Тренеры
+    </a>
+  </div>
+</div>
+
+<footer class="bg-dark text-white py-3 mt-5">
+  <div class="container text-center">
+    <p class="mb-0">© 2026 SkillFitBox. Все права защищены.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+  setTimeout(function() {
+    var alerts = document.querySelectorAll('.alert');
+    alerts.forEach(function(alert) {
+      var bsAlert = new bootstrap.Alert(alert);
+      bsAlert.close();
+    });
+  }, 5000);
+
+
+  document.querySelectorAll('form button').forEach(function(button) {
+    button.addEventListener('click', function(e) {
+      if (this.textContent.includes('Удалить') || this.textContent.includes('Освободить')) {
+        if (!confirm(this.getAttribute('onclick').match(/confirm\('([^']+)'/)[1])) {
+          e.preventDefault();
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>

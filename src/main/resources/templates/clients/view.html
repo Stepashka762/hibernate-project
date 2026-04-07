@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="layouts/base :: layout(~{::title}, ~{::content})">
+<head>
+  <title th:text="${client.fullName + ' - Просмотр'}">Просмотр клиента</title>
+</head>
+<body>
+<div th:fragment="content">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+      <i class="bi bi-person"></i>
+      <span th:text="${client.fullName}"></span>
+      <small class="text-muted fs-5" th:if="${client.age != null}">,
+        <span th:text="${client.age}"></span> лет</small>
+    </h1>
+    <div>
+      <a th:href="@{/ui/clients}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Назад
+      </a>
+    </div>
+  </div>
+
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-info-circle"></i> Основная информация</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <p><strong>Фамилия:</strong> <span th:text="${client.surname}"></span></p>
+              <p><strong>Имя:</strong> <span th:text="${client.name}"></span></p>
+              <p><strong>Отчество:</strong>
+                <span th:if="${client.patronymic}" th:text="${client.patronymic}"></span>
+                <span th:unless="${client.patronymic}" class="text-muted">—</span>
+              </p>
+              <p><strong>Дата рождения:</strong>
+                <span th:if="${client.birthday}" th:text="${#temporals.format(client.birthday, 'dd.MM.yyyy')}"></span>
+                <span th:unless="${client.birthday}" class="text-muted">—</span>
+              </p>
+            </div>
+            <div class="col-md-6">
+              <p><strong>Телефон:</strong> <span th:text="${client.phone}"></span></p>
+              <p><strong>Email:</strong>
+                <span th:if="${client.email}" th:text="${client.email}"></span>
+                <span th:unless="${client.email}" class="text-muted">—</span>
+              </p>
+              <p><strong>Статус:</strong>
+                <span th:if="${client.isActive}" class="badge bg-success">
+                                        <i class="bi bi-check-circle"></i> Активен
+                                    </span>
+                <span th:unless="${client.isActive}" class="badge bg-danger">
+                                        <i class="bi bi-x-circle"></i> Неактивен
+                                    </span>
+              </p>
+              <p><strong>Дата регистрации:</strong>
+                <span th:text="${#temporals.format(client.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Членство и посещения</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <p><strong>Тип членства:</strong>
+                <span class="badge" th:classappend="'bg-' + ${client.membershipType?.name() == 'VIP' ? 'warning' :
+                                                                           client.membershipType?.name() == 'PREMIUM' ? 'info' :
+                                                                           client.membershipType?.name() == 'CORPORATE' ? 'dark' : 'secondary'}"
+                      th:text="${client.membershipType}"></span>
+              </p>
+              <p><strong>Начало членства:</strong>
+                <span th:if="${client.membershipStartDate}"
+                      th:text="${#temporals.format(client.membershipStartDate, 'dd.MM.yyyy')}"></span>
+                <span th:unless="${client.membershipStartDate}" class="text-muted">—</span>
+              </p>
+              <p><strong>Окончание членства:</strong>
+                <span th:if="${client.membershipEndDate}"
+                      th:text="${#temporals.format(client.membershipEndDate, 'dd.MM.yyyy')}"></span>
+                <span th:unless="${client.membershipEndDate}" class="text-muted">—</span>
+              </p>
+            </div>
+            <div class="col-md-6">
+              <p><strong>Последнее посещение:</strong>
+                <span th:if="${client.lastVisitDate}"
+                      th:text="${#temporals.format(client.lastVisitDate, 'dd.MM.yyyy')}"></span>
+                <span th:unless="${client.lastVisitDate}" class="text-muted">Никогда</span>
+              </p>
+              <p><strong>Всего посещений:</strong> <span th:text="${client.totalVisits}"></span></p>
+              <p><strong>Баллы лояльности:</strong>
+                <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-star"></i> <span th:text="${client.loyaltyPoints}"></span>
+                                    </span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-card-text"></i> Дополнительная информация</h5>
+        </div>
+        <div class="card-body">
+          <p><strong>Экстренный контакт:</strong>
+            <span th:if="${client.emergencyContactName}"
+                  th:text="${client.emergencyContactName + ' (' + client.emergencyContactPhone + ')'}"></span>
+            <span th:unless="${client.emergencyContactName}" class="text-muted">—</span>
+          </p>
+          <p><strong>Медицинские условия:</strong>
+            <span th:if="${client.medicalConditions}" th:text="${client.medicalConditions}"></span>
+            <span th:unless="${client.medicalConditions}" class="text-muted">—</span>
+          </p>
+          <p><strong>Предпочтительное время тренировок:</strong>
+            <span th:if="${client.preferredWorkoutTime}" th:text="${client.preferredWorkoutTime}"></span>
+            <span th:unless="${client.preferredWorkoutTime}" class="text-muted">—</span>
+          </p>
+          <p><strong>Заметки:</strong>
+            <span th:if="${client.notes}" th:text="${client.notes}"></span>
+            <span th:unless="${client.notes}" class="text-muted">—</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="col-md-4">
+
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-gear"></i> Действия</h5>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <a th:href="@{/ui/clients/{id}/detail(id=${client.id})}"
+               class="btn btn-outline-primary">
+              <i class="bi bi-info-circle"></i> Подробная информация
+            </a>
+            <a th:href="@{/ui/clients/{id}/edit(id=${client.id})}"
+               class="btn btn-outline-warning">
+              <i class="bi bi-pencil"></i> Редактировать
+            </a>
+
+            <button type="button" class="btn btn-outline-success"
+                    data-bs-toggle="modal" data-bs-target="#assignTrainerModal">
+              <i class="bi bi-person-plus"></i> Назначить тренера
+            </button>
+
+            <button type="button" class="btn btn-outline-info"
+                    data-bs-toggle="modal" data-bs-target="#assignLockerModal">
+              <i class="bi bi-box"></i> Назначить шкафчик
+            </button>
+
+            <button type="button" class="btn btn-outline-secondary"
+                    data-bs-toggle="modal" data-bs-target="#addServiceModal">
+              <i class="bi bi-plus-circle"></i> Добавить услугу
+            </button>
+
+            <div class="d-grid gap-2 mt-3">
+              <form th:action="@{/ui/clients/{id}/activate(id=${client.id})}"
+                    method="post" th:if="${!client.isActive}">
+                <button type="submit" class="btn btn-success w-100">
+                  <i class="bi bi-check-circle"></i> Активировать
+                </button>
+              </form>
+              <form th:action="@{/ui/clients/{id}/deactivate(id=${client.id})}"
+                    method="post" th:if="${client.isActive}">
+                <button type="submit" class="btn btn-warning w-100">
+                  <i class="bi bi-x-circle"></i> Деактивировать
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-link"></i> Текущие назначения</h5>
+        </div>
+        <div class="card-body">
+          <p><strong>Тренер:</strong>
+            <span th:if="${client.trainer}" th:text="${client.trainer.fullName}"></span>
+            <span th:unless="${client.trainer}" class="text-muted">Не назначен</span>
+          </p>
+          <p><strong>Шкафчик:</strong>
+            <span th:if="${client.locker}" th:text="${client.locker.lockerNumber}"></span>
+            <span th:unless="${client.locker}" class="text-muted">Не назначен</span>
+          </p>
+          <p><strong>Услуги:</strong>
+            <span th:if="${client.services && !client.services.empty}">
+                                <span th:each="service,iter : ${client.services}">
+                                    <span th:text="${service.serviceName}"></span>
+                                    <span th:unless="${iter.last}">, </span>
+                                </span>
+                            </span>
+            <span th:unless="${client.services && !client.services.empty}" class="text-muted">Нет услуг</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="assignTrainerModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Назначение тренера</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form th:action="@{/ui/clients/{id}/assign-trainer(id=${client.id})}" method="post">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Выберите тренера</label>
+            <select name="trainerId" class="form-select" required>
+              <option value="">-- Выберите тренера --</option>
+              <option th:each="trainer : ${trainers}"
+                      th:value="${trainer.id}"
+                      th:text="${trainer.fullName} + ' (' + ${trainer.status} + ')'">
+              </option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-primary">Назначить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="assignLockerModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Назначение шкафчика</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form th:action="@{/ui/clients/{id}/assign-locker(id=${client.id})}" method="post">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Выберите свободный шкафчик</label>
+            <select name="lockerId" class="form-select" required>
+              <option value="">-- Выберите шкафчик --</option>
+              <option th:each="locker : ${availableLockers}"
+                      th:value="${locker.id}"
+                      th:text="${locker.lockerNumber} + ' - ' + ${locker.location}">
+              </option>
+            </select>
+            <div class="form-text" th:if="${availableLockers.empty}">
+              Нет доступных шкафчиков
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-primary" th:disabled="${availableLockers.empty}">
+            Назначить
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="addServiceModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Добавление услуги</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form th:action="@{/ui/clients/{id}/add-service(id=${client.id})}" method="post">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Выберите услугу</label>
+            <select name="serviceId" class="form-select" required>
+              <option value="">-- Выберите услугу --</option>
+              <option th:each="service : ${services}"
+                      th:value="${service.id}"
+                      th:text="${service.serviceName} + ' (' + ${#numbers.formatDecimal(service.price, 0, 'COMMA', 2, 'POINT')} руб.)'">
+              </option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-primary">Добавить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</body>
+</html>

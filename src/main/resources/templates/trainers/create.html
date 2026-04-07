@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layouts/base}"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+  <title>Добавление нового тренера</title>
+</head>
+<body>
+<div layout:fragment="content">
+
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a th:href="@{/}">Главная</a></li>
+      <li class="breadcrumb-item"><a th:href="@{/ui/trainers}">Тренеры</a></li>
+      <li class="breadcrumb-item active">Добавление тренера</li>
+    </ol>
+  </nav>
+
+  <div class="card">
+    <div class="card-header bg-success text-white">
+      <h5 class="mb-0"><i class="bi bi-person-plus"></i> Добавление нового тренера</h5>
+    </div>
+    <div class="card-body">
+      <form th:action="@{/ui/trainers}" method="post" th:object="${trainer}" class="needs-validation" novalidate>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="surname" class="form-label">Фамилия *</label>
+              <input type="text" class="form-control" id="surname" th:field="*{surname}" required>
+              <div class="invalid-feedback">Пожалуйста, введите фамилию</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="name" class="form-label">Имя *</label>
+              <input type="text" class="form-control" id="name" th:field="*{name}" required>
+              <div class="invalid-feedback">Пожалуйста, введите имя</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="patronymic" class="form-label">Отчество</label>
+              <input type="text" class="form-control" id="patronymic" th:field="*{patronymic}">
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="phone" class="form-label">Телефон *</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-phone"></i></span>
+                <input type="tel" class="form-control" id="phone" th:field="*{phone}"
+                       pattern="^[\+]?[0-9\s\-\(\)]+$" required>
+                <div class="invalid-feedback">Пожалуйста, введите корректный номер телефона</div>
+              </div>
+              <div class="form-text">Например: +7 (999) 123-45-67</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="status" class="form-label">Статус *</label>
+              <select class="form-select" id="status" th:field="*{status}" required>
+                <option value="">-- Выберите статус --</option>
+                <option th:each="status : ${T(ru.skillfitbox.entity.Trainer.TrainerStatus).values()}"
+                        th:value="${status}"
+                        th:text="${status.name() == 'WORKING' ? 'Работает' :
+                                                     status.name() == 'VACATION' ? 'В отпуске' :
+                                                     'Уволен'}"></option>
+              </select>
+              <div class="invalid-feedback">Пожалуйста, выберите статус</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="specialization" class="form-label">Специализация</label>
+              <input type="text" class="form-control" id="specialization"
+                     placeholder="Например: Фитнес, Йога, Бодибилдинг">
+            </div>
+          </div>
+        </div>
+
+
+        <div class="mb-4">
+          <label for="experience" class="form-label">Опыт работы (лет)</label>
+          <input type="number" class="form-control" id="experience" min="0" max="50"
+                 placeholder="Количество лет опыта">
+        </div>
+
+        <div class="mb-4">
+          <label for="certifications" class="form-label">Сертификаты и квалификации</label>
+          <textarea class="form-control" id="certifications" rows="3"
+                    placeholder="Перечислите сертификаты и квалификации"></textarea>
+        </div>
+
+        <div class="mb-4">
+          <label for="workSchedule" class="form-label">График работы</label>
+          <textarea class="form-control" id="workSchedule" rows="2"
+                    placeholder="Например: Пн-Пт: 9:00-18:00, Сб: 10:00-16:00"></textarea>
+        </div>
+
+        <div class="mb-4">
+          <label for="notes" class="form-label">Заметки</label>
+          <textarea class="form-control" id="notes" rows="3"
+                    placeholder="Дополнительная информация о тренере"></textarea>
+        </div>
+
+
+        <div class="d-flex justify-content-between">
+          <a th:href="@{/ui/trainers}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к списку
+          </a>
+          <div>
+            <button type="reset" class="btn btn-outline-secondary me-2">
+              <i class="bi bi-x-circle"></i> Очистить
+            </button>
+            <button type="submit" class="btn btn-success">
+              <i class="bi bi-check-circle"></i> Создать тренера
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card-footer text-muted">
+      <small>Поля, отмеченные * являются обязательными для заполнения</small>
+    </div>
+  </div>
+</div>
+
+<div layout:fragment="scripts">
+  <script>
+
+    (function() {
+        'use strict';
+
+        const forms = document.querySelectorAll('.needs-validation');
+
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+
+                form.classList.add('was-validated');
+            }, false);
+        });
+
+
+        const phoneInput = document.getElementById('phone');
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+
+                if (value.length === 11) {
+                    value = value.replace(/(\d{1})(\d{3})(\d{3})(\d{2})(\d{2})/, '+$1 ($2) $3-$4-$5');
+                } else if (value.length === 10) {
+                    value = value.replace(/(\d{3})(\d{3})(\d{2})(\d{2})/, '($1) $2-$3-$4');
+                }
+
+                e.target.value = value;
+            });
+        }
+
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const statusSelect = document.getElementById('status');
+            if (statusSelect && !statusSelect.value) {
+                statusSelect.value = 'WORKING';
+            }
+        });
+
+    })();
+  </script>
+</div>
+</body>
+</html>
